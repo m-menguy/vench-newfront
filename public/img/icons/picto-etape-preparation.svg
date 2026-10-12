@@ -1,0 +1,20 @@
+<svg width="172" height="172" viewBox="0 0 172 172" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="86" cy="86" r="64" fill="#EF7D00" fill-opacity="0.15"/>
+<path d="M68.0005 120.195L44.7457 33.4074L108.031 16.45L131.286 103.238L68.0005 120.195Z" stroke="#EF7D00" stroke-width="4" stroke-linejoin="round"/>
+<path d="M37.3721 46.1779L100.658 29.2205L123.913 116.009L72.9235 129.671L57.3316 120.668L37.3721 46.1779Z" fill="#FDEBD9" stroke="#EF7D00" stroke-width="4" stroke-linejoin="round"/>
+<mask id="path-4-inside-1_151_1245" fill="white">
+<path d="M54.3031 117.988L71.9423 113.262L76.6687 130.901"/>
+</mask>
+<path d="M71.9423 113.262L75.806 112.226C75.2342 110.092 73.0409 108.826 70.907 109.398L71.9423 113.262ZM55.3383 121.852L72.9776 117.125L70.907 109.398L53.2678 114.124L55.3383 121.852ZM68.0786 114.297L72.805 131.936L80.5324 129.866L75.806 112.226L68.0786 114.297Z" fill="#EF7D00" mask="url(#path-4-inside-1_151_1245)"/>
+<path d="M62.6905 82.5991C66.3991 81.6054 68.5999 77.7935 67.6062 74.0849C66.6125 70.3764 62.8006 68.1755 59.092 69.1692C55.3834 70.1629 53.1826 73.9749 54.1763 77.6834C55.17 81.392 58.982 83.5928 62.6905 82.5991Z" stroke="#EF7D00" stroke-width="4" stroke-linejoin="round"/>
+<path d="M68.0884 102.745C71.797 101.751 73.9978 97.9392 73.0041 94.2307C72.0104 90.5221 68.1984 88.3213 64.4899 89.315C60.7813 90.3087 58.5805 94.1206 59.5742 97.8292C60.5679 101.538 64.3799 103.739 68.0884 102.745Z" stroke="#EF7D00" stroke-width="4" stroke-linejoin="round"/>
+<line x1="72.3439" y1="65.9187" x2="100.506" y2="58.3727" stroke="#EF7D00" stroke-width="4" stroke-linejoin="round"/>
+<line x1="74.3461" y1="73.3916" x2="102.508" y2="65.8456" stroke="#EF7D00" stroke-width="4" stroke-linejoin="round"/>
+<line x1="76.3482" y1="80.8638" x2="104.51" y2="73.3178" stroke="#EF7D00" stroke-width="4" stroke-linejoin="round"/>
+<line x1="78.3504" y1="88.3357" x2="98.8989" y2="82.8298" stroke="#EF7D00" stroke-width="4" stroke-linejoin="round"/>
+<line x1="103.569" y1="81.5791" x2="106.587" y2="80.7706" stroke="#EF7D00" stroke-width="4" stroke-linejoin="round"/>
+<line x1="80.3526" y1="95.8077" x2="99.0331" y2="90.8022" stroke="#EF7D00" stroke-width="4" stroke-linejoin="round"/>
+<line x1="103.703" y1="89.5518" x2="108.732" y2="88.2043" stroke="#EF7D00" stroke-width="4" stroke-linejoin="round"/>
+<line x1="59.2945" y1="78.2922" x2="68.5284" y2="64.6465" stroke="#EF7D00" stroke-width="4" stroke-linejoin="round"/>
+<line x1="64.6656" y1="98.3391" x2="73.8994" y2="84.6934" stroke="#EF7D00" stroke-width="4" stroke-linejoin="round"/>
+</svg>

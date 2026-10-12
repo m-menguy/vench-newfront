@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+/* Charte Vench : orange #ef7d00, texte #222, police Work Sans */
+@theme inline {
+  --color-brand: #ef7d00;
+  --color-brand-light: #fc9425;
+  --color-brand-dark: #d2761e;
+  --color-brand-soft: #fdf4ec;
+  --color-ink: #222222;
+  --color-muted: #777777;
+  --color-line: #dddddd;
+  --color-surface: #f5f5f5;
+  /* Comme vench.fr : Helvetica pour le texte courant, Work Sans pour titres, menu, boutons et champs */
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: var(--font-work-sans), sans-serif;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-ink);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  nav,
+  button,
+  input,
+  select,
+  textarea {
+    font-family: var(--font-display);
+  }
+}
+
+@utility container-site {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-md font-display px-5 py-2.5 text-sm font-semibold transition-colors;
+}
+@utility btn-primary {
+  @apply btn bg-brand text-white hover:bg-brand-dark;
+}
+@utility btn-outline {
+  @apply btn border border-brand text-brand hover:bg-brand hover:text-white;
+}
+@utility field {
+  @apply w-full rounded-md border border-line bg-white px-3 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20;
+}
+@utility section-title {
+  @apply text-2xl font-bold text-ink sm:text-3xl;
+}
+@utility prose-vench {
+  & p {
+    @apply mb-4 leading-relaxed text-ink/90;
+  }
+  & h2 {
+    @apply mt-8 mb-3 text-xl font-bold;
+  }
+}
+
+/* Apparition douce au défilement (navigateurs compatibles, sinon contenu affiché directement) */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      /* --reveal-index décale chaque élément pour un enchaînement progressif */
+      animation-range: entry calc(5% + var(--reveal-index, 0) * 6%) cover calc(30% + var(--reveal-index, 0) * 6%);
+    }
+  }
+}
+
+
+/* Corps des articles de blog (HTML importé) */
+@utility prose-article {
+  @apply text-[17px] leading-relaxed text-ink/90;
+
+  & > * + * {
+    @apply mt-5;
+  }
+  & h2 {
+    @apply mt-12 font-display text-2xl font-bold text-ink;
+  }
+  & h3 {
+    @apply mt-9 font-display text-xl font-bold text-ink;
+  }
+  & h4,
+  & h5 {
+    @apply mt-7 font-display text-lg font-semibold text-ink;
+  }
+  & strong {
+    @apply font-semibold text-ink;
+  }
+  & a {
+    @apply font-medium text-brand underline decoration-brand/30 underline-offset-2 transition-colors hover:decoration-brand;
+  }
+  & ul,
+  & ol {
+    @apply space-y-2 pl-6;
+  }
+  & ul {
+    @apply list-disc marker:text-brand;
+  }
+  & ol {
+    @apply list-decimal marker:font-semibold marker:text-brand;
+  }
+  & img {
+    @apply mx-auto my-8 h-auto max-w-full rounded-xl;
+  }
+  & blockquote {
+    @apply rounded-r-xl border-l-4 border-brand bg-brand-soft px-5 py-4 italic;
+  }
+  & table {
+    @apply block w-full overflow-x-auto rounded-xl border border-line text-left text-sm;
+  }
+  & th {
+    @apply bg-surface px-4 py-3 font-semibold;
+  }
+  & td {
+    @apply border-t border-line px-4 py-3 align-top;
+  }
+  & details {
+    @apply rounded-xl border border-line px-5 py-4;
+  }
+  & summary {
+    @apply cursor-pointer font-semibold text-ink;
+  }
+}

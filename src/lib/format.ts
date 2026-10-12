@@ -1,0 +1,32 @@
+const prix = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const surface = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
+
+export const formatPrix = (montant: number) => prix.format(montant);
+
+export const formatSurface = (m2: number) => `${surface.format(m2)} m²`;
+
+/** "2026-11-19" -> "19/11/2026" (sans passer par Date pour éviter les décalages de fuseau). */
+export function formatDate(iso: string) {
+  const [a, m, j] = iso.split("-");
+  return `${j}/${m}/${a}`;
+}
+
+/** "2026-11-19" -> "jeudi 19 novembre 2026" */
+export function formatDateLongue(iso: string) {
+  return new Intl.DateTimeFormat("fr-FR", { dateStyle: "full", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+}
+
+/** Nombre de jours entre `ref` et `iso` (dates AAAA-MM-JJ). */
+export function joursRestants(iso: string, ref: string) {
+  return Math.round((Date.parse(iso) - Date.parse(ref)) / 86_400_000);
+}
+
+/** Date-heure ISO avec le décalage de Paris (heure d'hiver/été), ex. « 2026-11-19T14:00:00+01:00 ». */
+export function dateHeureParis(iso: string, heure: string) {
+  const decalage =
+    new Intl.DateTimeFormat("en", { timeZone: "Europe/Paris", timeZoneName: "longOffset" })
+      .formatToParts(new Date(`${iso}T12:00:00Z`))
+      .find((p) => p.type === "timeZoneName")
+      ?.value.replace("GMT", "") || "+01:00";
+  return `${iso}T${heure}:00${decalage}`;
+}
