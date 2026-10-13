@@ -89,6 +89,8 @@ export default async function Home() {
         </div>
       </section>
 
+      <Newsletter />
+
       {/* Journaux partenaires */}
       <section className="border-t border-line py-10">
         <div className="container-site">
@@ -110,8 +112,6 @@ export default async function Home() {
           </ul>
         </div>
       </section>
-
-      <Newsletter />
     </>
   );
 }
