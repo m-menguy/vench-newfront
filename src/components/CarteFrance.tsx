@@ -32,6 +32,12 @@ type Props = {
   codeZoome?: string | null;
   /** Demande de zoom sur un département (ou retour à la France : null) */
   onZoom: (code: string | null) => void;
+  /** Mode sélection : un clic appelle `onSelection` (ni zoom ni navigation) */
+  onSelection?: (code: string) => void;
+  /** Département sélectionné en mode sélection (mis en avant comme un département zoomé) */
+  codeSelectionne?: string;
+  /** Qualificatif des ventes comptées (« à venir », « adjugée »…) */
+  qualificatif?: (n: number) => string;
 };
 
 type Survol = { code: string; x: number; y: number } | null;
@@ -66,7 +72,18 @@ function transformation(code: string) {
 /** Départements zoomables (présents sur la carte métropolitaine). */
 export const estZoomable = (code: string) => tracesMetropole.has(code);
 
-export function CarteFrance({ ventesParDepartement, codesActifs, codeSurvole, codeZoome, onZoom }: Props) {
+const aVenir = () => "à venir";
+
+export function CarteFrance({
+  ventesParDepartement,
+  codesActifs,
+  codeSurvole,
+  codeZoome,
+  onZoom,
+  onSelection,
+  codeSelectionne,
+  qualificatif = aVenir,
+}: Props) {
   const router = useRouter();
   const [survol, setSurvol] = useState<Survol>(null);
   const conteneur = useRef<HTMLDivElement>(null);
@@ -84,24 +101,28 @@ export function CarteFrance({ ventesParDepartement, codesActifs, codeSurvole, co
     return () => document.removeEventListener("keydown", echap);
   }, [codeZoome, onZoom]);
 
+  const libelle = (n: number) =>
+    n > 0 ? `${n} vente${n > 1 ? "s" : ""} ${qualificatif(n)}` : `Aucune vente ${qualificatif(1)}`;
+
   const zone = (code: string, d: string, epaisseur = 1) => {
     const dep = parCode.get(code);
     if (!dep) return null;
     const n = ventesParDepartement[code] ?? 0;
     const url = `/departements/${dep.slug}`;
-    const zoome = codeZoome === code;
+    const zoome = codeZoome === code || codeSelectionne === code;
     const enAvant = zoome || survol?.code === code || codeSurvole === code;
     const dansRegion = codesActifs?.includes(code);
-    const estompe = codeZoome ? !zoome : codesActifs && !dansRegion;
+    const estompe = codeZoome || codeSelectionne ? !zoome : codesActifs && !dansRegion;
 
     return (
       <a
         key={code}
         href={url}
-        aria-label={`${dep.code} ${dep.nom} : ${n > 0 ? `${n} vente${n > 1 ? "s" : ""} à venir` : "aucune vente à venir"}`}
+        aria-label={`${dep.code} ${dep.nom} : ${libelle(n)}`}
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
+          if (onSelection) return onSelection(code);
           // 1er clic : zoom ; clic sur le département zoomé (ou outre-mer, sans zoom) : page du département
           if (zoome) router.push(url);
           else zoomer(code);
@@ -130,7 +151,7 @@ export function CarteFrance({ ventesParDepartement, codesActifs, codeSurvole, co
           strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"
           className="cursor-pointer transition-[fill,opacity] duration-300"
-          style={{ opacity: estompe && !enAvant ? (codeZoome ? 0.4 : 0.6) : 1 }}
+          style={{ opacity: estompe && !enAvant ? (codeZoome || codeSelectionne ? 0.4 : 0.6) : 1 }}
         />
       </a>
     );
@@ -161,7 +182,11 @@ export function CarteFrance({ ventesParDepartement, codesActifs, codeSurvole, co
           <g transform={`translate(${MARGE} ${MARGE})`}>
             {/* Le département zoomé est dessiné en dernier pour que son contour passe au-dessus */}
             {[...carte.departements]
-              .sort((a, b) => Number(a.code === zoom?.code) - Number(b.code === zoom?.code))
+              .sort(
+                (a, b) =>
+                  Number(a.code === (zoom?.code ?? codeSelectionne)) -
+                  Number(b.code === (zoom?.code ?? codeSelectionne)),
+              )
               .map((d) => zone(d.code, d.d))}
           </g>
         </g>
@@ -174,7 +199,9 @@ export function CarteFrance({ ventesParDepartement, codesActifs, codeSurvole, co
         >
           {/* Paris et petite couronne (dans la Manche, en haut à gauche) */}
           <rect width={Z} height={Z} rx="10" fill="white" stroke="var(--color-line)" />
-          {carte.zoomParis.departements.map((d) => zone(d.code, d.d, 1.2))}
+          {[...carte.zoomParis.departements]
+            .sort((a, b) => Number(a.code === codeSelectionne) - Number(b.code === codeSelectionne))
+            .map((d) => zone(d.code, d.d, 1.2))}
           <text x="2" y={Z + 13} className="fill-muted font-display text-[10px]">
             Paris & petite couronne
           </text>
@@ -216,11 +243,7 @@ export function CarteFrance({ ventesParDepartement, codesActifs, codeSurvole, co
             {infos.code} · {infos.nom}
           </span>
           <span className="block text-white/70">
-            {codeZoome === survol.code
-              ? "Cliquez pour voir les ventes →"
-              : nSurvol > 0
-                ? `${nSurvol} vente${nSurvol > 1 ? "s" : ""} à venir`
-                : "Aucune vente à venir"}
+            {codeZoome === survol.code && !onSelection ? "Cliquez pour voir les ventes →" : libelle(nSurvol)}
           </span>
         </div>
       )}

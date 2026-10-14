@@ -41,15 +41,6 @@ export function Carrousel({ children, label }: { children: React.ReactNode; labe
         >
           {children}
         </div>
-        {/* Fondus sur les bords */}
-        <div
-          aria-hidden
-          className={`pointer-events-none absolute inset-y-0 -left-4 w-12 bg-gradient-to-r from-brand-soft to-transparent transition-opacity sm:-left-6 ${etat.debut ? "opacity-0" : "opacity-100"}`}
-        />
-        <div
-          aria-hidden
-          className={`pointer-events-none absolute inset-y-0 -right-4 w-12 bg-gradient-to-l from-brand-soft to-transparent transition-opacity sm:-right-6 ${etat.fin ? "opacity-0" : "opacity-100"}`}
-        />
       </div>
 
       <div className="mt-4 flex items-center gap-6">

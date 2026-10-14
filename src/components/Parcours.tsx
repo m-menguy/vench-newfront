@@ -58,8 +58,7 @@ export function Parcours() {
           {etapes.map((e, i) => (
             <li
               key={e.titre}
-              className="reveal group relative flex gap-5 lg:flex-col lg:items-center lg:gap-0 lg:text-center"
-              style={{ "--reveal-index": i } as React.CSSProperties}
+              className="group relative flex gap-5 lg:flex-col lg:items-center lg:gap-0 lg:text-center"
             >
               <div className="relative shrink-0">
                 <div className="flex size-22 items-center justify-center rounded-full bg-white shadow-[0_8px_24px_-8px_rgb(239_125_0/0.35)] ring-4 ring-white transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105">
@@ -96,11 +95,9 @@ export function Parcours() {
 
           {/* Arrivée */}
           <li
-            className="reveal relative flex gap-5 lg:flex-col lg:items-center lg:gap-0 lg:text-center"
-            style={{ "--reveal-index": etapes.length } as React.CSSProperties}
+            className="relative flex gap-5 lg:flex-col lg:items-center lg:gap-0 lg:text-center"
           >
             <div className="relative shrink-0">
-              <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-brand/30 [animation-duration:2.5s]" />
               <div className="relative flex size-22 items-center justify-center rounded-full bg-brand shadow-lg ring-4 ring-white">
                 <svg viewBox="0 0 24 24" className="size-10 text-white" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
                   <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
