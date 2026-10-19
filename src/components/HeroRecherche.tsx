@@ -14,7 +14,7 @@ export function HeroRecherche() {
         <div className="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/85 to-ink" />
       </div>
 
-      <div className="container-site py-20 text-center lg:py-28">
+      <div className="container-site pt-36 pb-20 text-center lg:pt-44 lg:pb-28">
         <h1 className="mx-auto max-w-4xl font-display text-4xl leading-[1.1] font-bold sm:text-5xl lg:text-6xl">
           Trouvez votre bien immobilier{" "}
           <span className="bg-gradient-to-r from-brand to-brand-light bg-clip-text text-transparent">aux enchères</span>

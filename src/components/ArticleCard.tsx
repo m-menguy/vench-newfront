@@ -11,11 +11,10 @@ export const libelleCategorie: Record<CategorieArticle, string> = {
   "Zoom sur les enchères régionales": "Zoom régional",
 };
 
-export function ArticleCard({ article, index = 0 }: { article: Article; index?: number }) {
+export function ArticleCard({ article }: { article: Article }) {
   return (
     <article
-      className="reveal group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line/70 bg-white shadow-[0_8px_24px_-16px_rgb(0_0_0/0.2)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_-16px_rgb(239_125_0/0.35)]"
-      style={{ "--reveal-index": index % 3 } as React.CSSProperties}
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line/70 bg-white shadow-[0_8px_24px_-16px_rgb(0_0_0/0.2)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_-16px_rgb(239_125_0/0.35)]"
     >
       {/* Bandeau : image de couverture, ou dégradé de la marque à défaut */}
       <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-brand-soft via-brand-soft/60 to-white">

@@ -84,8 +84,8 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
           <div className="container-site">
             <h2 className="section-title mb-8 text-center">À lire aussi</h2>
             <div className="grid gap-6 md:grid-cols-3">
-              {lies.map((a, i) => (
-                <ArticleCard key={a.slug} article={a} index={i} />
+              {lies.map((a) => (
+                <ArticleCard key={a.slug} article={a} />
               ))}
             </div>
           </div>

@@ -16,7 +16,7 @@ import { getDepartement, getTribunal, type FiltresVentes } from "@/lib/ventes";
 /** Barre de filtres horizontale de /ventes (collante sous l'en-tête). */
 export function BarreFiltres({ filtres }: { filtres: FiltresVentes }) {
   return (
-    <div className="sticky top-24 z-30 border-b border-line/70 bg-white/95 backdrop-blur">
+    <div className="sticky top-[5.75rem] z-30 border-b border-line/70 bg-white/95 backdrop-blur">
       {/* La clé force la réinitialisation des menus quand l'URL change */}
       <FormulaireRecherche key={urlVentes(filtres)} className="container-site flex flex-wrap items-center gap-2 py-3">
         <label className="flex min-w-56 flex-1 items-center gap-2 rounded-xl border border-line px-3 focus-within:border-brand lg:max-w-72">

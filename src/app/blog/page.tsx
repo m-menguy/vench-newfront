@@ -60,8 +60,8 @@ async function ListeArticles({ searchParams }: Pick<PageProps<"/blog">, "searchP
         {articles.length} article{articles.length > 1 ? "s" : ""}
       </p>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {articles.map((a, i) => (
-          <ArticleCard key={a.slug} article={a} index={i} />
+        {articles.map((a) => (
+          <ArticleCard key={a.slug} article={a} />
         ))}
       </div>
     </div>

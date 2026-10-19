@@ -11,6 +11,13 @@ export function formatDate(iso: string) {
   return `${j}/${m}/${a}`;
 }
 
+const dateCourte = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+
+/** "2026-11-19" -> "jeu. 19 nov." */
+export function formatDateCourte(iso: string) {
+  return dateCourte.format(new Date(`${iso}T00:00:00Z`));
+}
+
 /** "2026-11-19" -> "jeudi 19 novembre 2026" */
 export function formatDateLongue(iso: string) {
   return new Intl.DateTimeFormat("fr-FR", { dateStyle: "full", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));

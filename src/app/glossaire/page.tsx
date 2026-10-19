@@ -46,7 +46,7 @@ export default function GlossairePage() {
       />
 
       {/* Index alphabétique (collant) */}
-      <nav aria-label="Index alphabétique" className="sticky top-24 z-20 border-b border-line/70 bg-white/95 backdrop-blur">
+      <nav aria-label="Index alphabétique" className="sticky top-[5.75rem] z-20 border-b border-line/70 bg-white/95 backdrop-blur">
         <ul className="container-site flex flex-wrap justify-center gap-1 py-3">
           {alphabet.map((l) => (
             <li key={l}>

@@ -18,7 +18,7 @@ export function PageHeading({
     <section className="relative bg-ink bg-cover bg-center text-white" style={{ backgroundImage: `url(${image})` }}>
       <JsonLd donnees={filAriane(miettes)} />
       <div className="absolute inset-0 bg-black/60" />
-      <div className="container-site relative py-12">
+      <div className="container-site relative pt-32 pb-12">
         <nav aria-label="Fil d'Ariane" className="mb-3 text-sm text-white/70">
           <ol className="flex flex-wrap gap-1">
             <li>

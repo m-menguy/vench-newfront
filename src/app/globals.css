@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Charte Vench : orange #ef7d00, texte #222, police Work Sans */
+/* Charte Vench : orange #ef7d00, texte #222, police Libre Franklin */
 @theme inline {
   --color-brand: #ef7d00;
   --color-brand-light: #fc9425;
@@ -10,14 +10,16 @@
   --color-muted: #777777;
   --color-line: #dddddd;
   --color-surface: #f5f5f5;
-  /* Comme vench.fr : Helvetica pour le texte courant, Work Sans pour titres, menu, boutons et champs */
-  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-display: var(--font-work-sans), sans-serif;
+  /* Une seule famille pour tout le site ; font-display reste l'alias des titres, menu, boutons et champs */
+  --font-sans: var(--font-libre-franklin), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-libre-franklin), "Helvetica Neue", Arial, sans-serif;
 }
 
 body {
   background: #ffffff;
   color: var(--color-ink);
+  /* Libre Franklin a des espaces étroites : on aère légèrement */
+  word-spacing: 0.06em;
 }
 
 @layer base {

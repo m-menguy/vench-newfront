@@ -82,8 +82,8 @@ export default async function Home() {
             </Link>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
-            {articles.map((a, i) => (
-              <ArticleCard key={a.slug} article={a} index={i} />
+            {articles.map((a) => (
+              <ArticleCard key={a.slug} article={a} />
             ))}
           </div>
         </div>
