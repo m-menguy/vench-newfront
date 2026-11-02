@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 
 import { ArticleCard } from "@/components/ArticleCard";
@@ -11,13 +10,6 @@ import { SelectionSemaine } from "@/components/SelectionSemaine";
 import { construireMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { getArticles, getSelectionDeLaSemaine, getVentesAdjugees, getVentesAVenir } from "@/lib/ventes";
-
-const journaux = [
-  { src: "petites-affiches-des-AM.png", nom: "Petites Affiches des Alpes-Maritimes", href: "https://www.petitesaffiches.fr" },
-  { src: "affiches-parisiennes.png", nom: "Affiches Parisiennes", href: "https://www.affiches-parisiennes.com" },
-  { src: "nouvelles-publications.png", nom: "Les Nouvelles Publications", href: "https://www.nouvellespublications.com" },
-  { src: "le-tout-lyon.png", nom: "Le Tout Lyon", href: "https://www.le-tout-lyon.fr" },
-];
 
 export const metadata = construireMetadata({
   titre: "Vench – Ventes aux enchères immobilières judiciaires en France",
@@ -90,28 +82,6 @@ export default async function Home() {
       </section>
 
       <Newsletter />
-
-      {/* Journaux partenaires */}
-      <section className="border-t border-line py-10">
-        <div className="container-site">
-          <h2 className="mb-6 text-center font-semibold text-muted">Journaux partenaires</h2>
-          <ul className="flex flex-wrap items-center justify-center gap-10">
-            {journaux.map((j) => (
-              <li key={j.src}>
-                <a href={j.href} target="_blank" rel="noopener">
-                  <Image
-                    src={`/img/partners/${j.src}`}
-                    alt={j.nom}
-                    width={160}
-                    height={60}
-                    className="h-12 w-auto opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0"
-                  />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
     </>
   );
 }

@@ -1,29 +1,30 @@
 import Image from "next/image";
 import Link from "next/link";
 
-const atouts = [
-  { icone: "picto-ventes", titre: "98 %", texte: "des ventes judiciaires présentes sur le site" },
-  { icone: "picto-expertises", titre: "Expertise", texte: "de la presse judiciaire en France" },
-  { icone: "picto-certifiees", titre: "Certifiées", texte: "Annonces vérifiées auprès de l'avocat" },
-  { icone: "picto-resultats", titre: "Résultats", texte: "des ventes aux enchères consultables" },
+// Éditeurs à l'origine de Vench, cités dans le texte de présentation
+const journaux = [
+  { src: "petites-affiches-des-AM.png", nom: "Petites Affiches des Alpes-Maritimes", href: "https://www.petitesaffiches.fr" },
+  { src: "affiches-parisiennes.png", nom: "Affiches Parisiennes", href: "https://www.affiches-parisiennes.com" },
+  { src: "nouvelles-publications.png", nom: "Les Nouvelles Publications", href: "https://www.nouvellespublications.com" },
+  { src: "le-tout-lyon.png", nom: "Le Tout Lyon", href: "https://www.le-tout-lyon.fr" },
 ];
 
-/** Bloc de présentation de Vench : accroche + 4 atouts. */
+/** Bloc de présentation de Vench : accroche, appels à l'action et journaux partenaires. */
 export function Presentation() {
   return (
-    <section className="relative overflow-hidden py-20 lg:py-28">
+    <section className="relative overflow-hidden py-16 lg:py-20">
       {/* Halos décoratifs */}
       <div aria-hidden className="absolute -top-32 -right-32 size-[28rem] rounded-full bg-brand/10 blur-3xl" />
       <div aria-hidden className="absolute -bottom-40 -left-24 size-80 rounded-full bg-brand-light/10 blur-3xl" />
 
-      <div className="container-site relative grid items-center gap-14 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
-        <div className="text-center lg:text-left">
+      <div className="container-site relative">
+        <div className="mx-auto max-w-3xl text-center">
           <Image
             src="/img/logo.svg"
             alt="Vench"
             width={150}
             height={32}
-            className="mx-auto mb-6 h-8 w-auto lg:mx-0"
+            className="mx-auto mb-6 h-8 w-auto"
           />
 
           <h2 className="font-display text-3xl leading-tight font-bold sm:text-4xl lg:text-5xl">
@@ -41,13 +42,13 @@ export function Presentation() {
             </span>
           </h2>
 
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted lg:mx-0">
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted">
             <strong className="font-semibold text-ink">VENCH</strong> est une plateforme réalisée par différents
             acteurs de la presse judiciaire. Elle référence les ventes aux enchères immobilières et judiciaires sur
             l’intégralité du territoire français et regroupe le plus grand nombre d’enchères publiques possibles.
           </p>
 
-          <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/ventes" className="btn-primary rounded-full px-6 py-3">
               Découvrir les ventes
             </Link>
@@ -57,31 +58,24 @@ export function Presentation() {
           </div>
         </div>
 
-        <ul className="grid gap-5 sm:grid-cols-2 sm:pb-8">
-          {atouts.map((a, i) => (
-            <li
-              key={a.icone}
-              className={`reveal group relative overflow-hidden rounded-2xl border border-line/70 bg-white p-6 shadow-[0_8px_24px_-16px_rgb(0_0_0/0.2)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_-16px_rgb(239_125_0/0.35)] ${
-                i % 2 === 1 ? "sm:translate-y-8 sm:hover:translate-y-7" : ""
-              }`}
-              style={{ "--reveal-index": i } as React.CSSProperties}
-            >
-              <span
-                aria-hidden
-                className="absolute top-3 right-5 font-display text-6xl font-bold text-brand/10 transition-colors duration-300 group-hover:text-brand/20"
-              >
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <Image src={`/img/icons/${a.icone}.svg`} alt="" width={56} height={56} className="relative mb-5 size-14" />
-              <p className="relative font-display text-3xl font-bold">{a.titre}</p>
-              <p className="relative mt-1 text-muted">{a.texte}</p>
-              <span
-                aria-hidden
-                className="absolute bottom-0 left-0 h-1 w-12 rounded-r-full bg-gradient-to-r from-brand to-brand-light transition-all duration-500 group-hover:w-full"
-              />
-            </li>
-          ))}
-        </ul>
+        <div className="mx-auto mt-14 max-w-4xl border-t border-line pt-8">
+          <p className="mb-6 text-center text-sm text-muted">Une plateforme portée par la presse judiciaire</p>
+          <ul className="flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
+            {journaux.map((j) => (
+              <li key={j.src}>
+                <a href={j.href} target="_blank" rel="noopener">
+                  <Image
+                    src={`/img/partners/${j.src}`}
+                    alt={j.nom}
+                    width={160}
+                    height={60}
+                    className="h-12 w-auto opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );

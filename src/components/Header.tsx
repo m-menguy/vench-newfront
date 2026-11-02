@@ -20,12 +20,7 @@ export function Header() {
     // les bandeaux (PageHeading, HeroRecherche) prévoient la place en haut.
     <header className="pointer-events-none sticky top-0 z-40 -mb-[5.25rem] pt-3">
       <div className="container-site">
-        <div className="pointer-events-auto relative rounded-2xl bg-[#fdecda]/85 shadow-[0_14px_34px_-16px_rgb(239_125_0/0.45)] ring-1 ring-brand/25 backdrop-blur-md">
-          {/* Filet orange en dégradé sous la barre */}
-          <span
-            aria-hidden
-            className="absolute inset-x-6 bottom-0 h-0.5 rounded-full bg-gradient-to-r from-transparent via-brand to-transparent"
-          />
+        <div className="pointer-events-auto relative rounded-2xl bg-white shadow-[0_14px_34px_-18px_rgb(15_23_42/0.25)] ring-1 ring-brand">
           <div className="flex h-[4.5rem] items-center gap-10 pr-3 pl-6">
             <Link href="/" className="shrink-0" onClick={() => setOuvert(false)}>
               <Image
@@ -86,7 +81,7 @@ export function Header() {
           </div>
 
           {ouvert && (
-            <nav id="menu-mobile" className="border-t border-brand/15 px-6 pt-2 pb-5 lg:hidden" aria-label="Navigation mobile">
+            <nav id="menu-mobile" className="border-t border-ink/10 px-6 pt-2 pb-5 lg:hidden" aria-label="Navigation mobile">
               <ul className="flex flex-col">
                 {[{ href: "/", label: "Accueil" }, ...navigation, { href: "/faq", label: "Foire aux questions" }].map(
                   (item) => (
@@ -108,7 +103,7 @@ export function Header() {
                   <Link
                     href="/mon-compte"
                     onClick={() => setOuvert(false)}
-                    className="rounded-xl border border-ink/20 px-4 py-2 text-sm font-medium text-ink hover:bg-white/60"
+                    className="rounded-xl border border-ink/20 px-4 py-2 text-sm font-medium text-ink hover:bg-ink/5"
                   >
                     Mon compte
                   </Link>
