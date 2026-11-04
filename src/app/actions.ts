@@ -64,3 +64,38 @@ export async function demanderResiliation(_etat: EtatResiliation, formData: Form
   console.info("[resiliation] sans connexion", valeurs);
   return { statut: "succes", valeurs };
 }
+
+// --- Débloquer une vente (souscription) ----------------------------------------------------------
+
+export type EtatSouscription = {
+  statut: "idle" | "succes" | "erreur";
+  erreurs?: Partial<Record<"email" | "motDePasse" | "nom" | "cgv" | "acces", string>>;
+};
+
+/**
+ * Souscription depuis une fiche vente. TODO : créer le compte / authentifier, puis créer le paiement
+ * chez le prestataire (les données de carte ne transitent jamais par ce serveur).
+ */
+export async function souscrireOffre(_etat: EtatSouscription, formData: FormData): Promise<EtatSouscription> {
+  const champ = (n: string) => String(formData.get(n) ?? "").trim();
+  const nouveauCompte = champ("compte") !== "existant";
+  const erreurs: EtatSouscription["erreurs"] = {};
+
+  if (!EMAIL_VALIDE.test(champ("email").toLowerCase())) erreurs.email = "Saisissez une adresse e-mail valide.";
+  if (champ("motDePasse").length < (nouveauCompte ? 8 : 1))
+    erreurs.motDePasse = nouveauCompte ? "8 caractères minimum." : "Saisissez votre mot de passe.";
+  if (nouveauCompte && !champ("nom")) erreurs.nom = "Indiquez votre nom et prénom, ou votre société.";
+  if (!formData.get("cgv")) erreurs.cgv = "Acceptez les conditions générales pour continuer.";
+  if (!formData.get("acces")) erreurs.acces = "Cochez cette case pour accéder tout de suite à la fiche.";
+  if (Object.keys(erreurs).length) return { statut: "erreur", erreurs };
+
+  console.info("[souscription]", {
+    vente: champ("vente"),
+    formule: champ("formule"),
+    zone: champ("zone"),
+    rythme: champ("rythme"),
+    email: champ("email"),
+    alerte: !!formData.get("alerte"),
+  });
+  return { statut: "succes" };
+}

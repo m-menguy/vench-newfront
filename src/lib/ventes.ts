@@ -79,6 +79,18 @@ export async function getVentesAdjugees({
     .sort((a, b) => b.dateVente.localeCompare(a.dateVente));
 }
 
+/** Activité d'un tribunal : ventes à venir (par date) et ventes adjugées. */
+export async function getActiviteTribunal(code: string) {
+  "use cache";
+  cacheLife("hours");
+  const ref = aujourdhui();
+  const duTribunal = ventes.filter((v) => v.tribunalCode === code);
+  return {
+    aVenir: duTribunal.filter((v) => v.dateVente >= ref).sort((a, b) => a.dateVente.localeCompare(b.dateVente)),
+    adjugees: duTribunal.filter((v) => v.dateVente < ref && v.prixAdjudication !== undefined),
+  };
+}
+
 export async function getVente(slug: string): Promise<Vente | undefined> {
   return ventes.find((v) => v.slug === slug);
 }
