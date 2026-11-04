@@ -37,3 +37,20 @@ export function dateHeureParis(iso: string, heure: string) {
       ?.value.replace("GMT", "") || "+01:00";
   return `${iso}T${heure}:00${decalage}`;
 }
+
+const dateSansJour = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+/** "2026-11-27" -> "27 novembre 2026" */
+export function formatDateTexte(iso: string) {
+  return dateSansJour.format(new Date(`${iso}T00:00:00Z`));
+}
+
+/** Instant ISO -> "29 octobre 2026 à 1 h 20" (heure de Paris). */
+export function formatDateHeure(instant: string) {
+  const d = new Date(instant);
+  const jour = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }).format(d);
+  const [h, m] = new Intl.DateTimeFormat("fr-FR", { hour: "numeric", minute: "2-digit", timeZone: "Europe/Paris" })
+    .format(d)
+    .split(":");
+  return `${jour} à ${Number(h)} h ${m}`;
+}
