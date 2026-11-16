@@ -10,7 +10,7 @@ export function PageCompte({
 }) {
   return (
     <div className="bg-[#faf8f6]">
-      <div className="container-site pt-28 pb-16 sm:pt-32 sm:pb-20">
+      <div className="container-site pt-12 pb-16 sm:pt-16 sm:pb-20">
         <div className="mx-auto max-w-2xl">
           {miettes && (
             <nav aria-label="Fil d'Ariane" className="mb-5 text-xs text-muted">

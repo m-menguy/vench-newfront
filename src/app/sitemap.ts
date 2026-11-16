@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { guide } from "@/data/editorial";
-import { departements } from "@/data/referentiel";
+import { departements, tribunaux } from "@/data/referentiel";
 import { ventes } from "@/data/ventes";
 import { urlAbsolue } from "@/lib/seo";
 import { getArticles } from "@/lib/ventes";
@@ -37,6 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...(v.image && { images: [urlAbsolue(v.image)] }),
     })),
     ...departements.map((d) => ({ url: urlAbsolue(`/departements/${d.slug}`), changeFrequency: "daily" as const, priority: 0.7 })),
+    ...tribunaux.map((t) => ({ url: urlAbsolue(`/tribunaux/${t.slug}`), changeFrequency: "daily" as const, priority: 0.6 })),
     ...guide.pages.map((p) => ({ url: urlAbsolue(`/guide/${p.slug}`), changeFrequency: "monthly" as const, priority: 0.7 })),
     ...articles.map((a) => ({
       url: urlAbsolue(`/blog/${a.slug}`),

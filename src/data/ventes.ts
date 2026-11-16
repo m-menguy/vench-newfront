@@ -17,9 +17,11 @@ const documentsStandards: DocumentVente[] = [
 
 const base = {
   nature: "Vente aux enchères publiques",
+  typeVente: "tribunal",
   documents: documentsStandards,
   avocat: avocatDemo,
   datePublication: "2026-10-05",
+  source: { journal: "Journal d'annonces légales (exemple)", editeur: "Éditeur de presse judiciaire (exemple)" },
   heureVente: "14:00",
 } satisfies Partial<Vente>;
 
@@ -263,6 +265,7 @@ export const ventes: Vente[] = [
     tribunalCode: "CRETEIL",
     dateVente: "2026-11-12",
     miseAPrix: 35000,
+    prixAdjudication: 52000,
     visites: [{ date: "2026-11-04", debut: "14:00", fin: "15:00" }],
     occupation: "Occupé",
     image: "/img/ventes/v74496.jpg",

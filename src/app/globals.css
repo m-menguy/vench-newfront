@@ -83,6 +83,25 @@ body {
   }
 }
 
+/* Bandeau défilant horizontal (journaux partenaires) */
+@keyframes defilement {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@utility defilement {
+  animation: defilement 40s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility defilement-masque {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+@utility defilement-barre {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(34 34 34 / 0.35) rgb(34 34 34 / 0.06);
+}
 
 /* Corps des articles de blog (HTML importé) */
 @utility prose-article {

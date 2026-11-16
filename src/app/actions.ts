@@ -3,7 +3,13 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { COOKIE_RESILIATION, utilisateurConnecte } from "@/lib/session";
+import {
+  COOKIE_CONNECTE,
+  COOKIE_RESILIATION,
+  COOKIE_SESSION,
+  utilisateurConnecte,
+  verifierIdentifiants,
+} from "@/lib/session";
 
 // Server Actions des formulaires publics. TODO : brancher sur le back-office / service d'emailing.
 
@@ -12,7 +18,9 @@ export type EtatNewsletter = { statut: "idle" | "succes" | "erreur"; message?: s
 const EMAIL_VALIDE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export async function inscrireNewsletter(_etat: EtatNewsletter, formData: FormData): Promise<EtatNewsletter> {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
   if (!EMAIL_VALIDE.test(email)) {
     return { statut: "erreur", message: "Merci de saisir une adresse email valide (ex. nom@exemple.fr).", email };
   }
@@ -52,12 +60,15 @@ export type EtatResiliation = {
 /** Résiliation sans connexion. TODO : retrouver l'abonnement et envoyer la confirmation avec la date de fin. */
 export async function demanderResiliation(_etat: EtatResiliation, formData: FormData): Promise<EtatResiliation> {
   const valeurs = {
-    email: String(formData.get("email") ?? "").trim().toLowerCase(),
+    email: String(formData.get("email") ?? "")
+      .trim()
+      .toLowerCase(),
     nom: String(formData.get("nom") ?? "").trim(),
     reference: String(formData.get("reference") ?? "").trim(),
   };
   const erreurs: EtatResiliation["erreurs"] = {};
-  if (!EMAIL_VALIDE.test(valeurs.email)) erreurs.email = "Saisissez l'adresse e-mail de votre compte (ex. nom@exemple.fr).";
+  if (!EMAIL_VALIDE.test(valeurs.email))
+    erreurs.email = "Saisissez l'adresse e-mail de votre compte (ex. nom@exemple.fr).";
   if (!valeurs.nom) erreurs.nom = "Indiquez le nom et prénom, ou la société, du titulaire du compte.";
   if (erreurs.email || erreurs.nom) return { statut: "erreur", erreurs, valeurs };
 
@@ -98,4 +109,69 @@ export async function souscrireOffre(_etat: EtatSouscription, formData: FormData
     alerte: !!formData.get("alerte"),
   });
   return { statut: "succes" };
+}
+
+// --- Connexion à l'espace abonné ------------------------------------------------------------------
+
+export type EtatConnexion = { statut: "idle" | "erreur"; message?: string; email?: string };
+
+/** Connexion (compte de test en attendant l'API). Redirige vers `suite` (chemin interne) ou l'espace abonné. */
+export async function seConnecter(_etat: EtatConnexion, formData: FormData): Promise<EtatConnexion> {
+  const email = String(formData.get("email") ?? "").trim();
+  const motDePasse = String(formData.get("motDePasse") ?? "");
+  if (!email || !motDePasse) {
+    return { statut: "erreur", message: "Saisissez votre adresse e-mail et votre mot de passe.", email };
+  }
+  if (!verifierIdentifiants(email, motDePasse)) {
+    return { statut: "erreur", message: "Adresse e-mail ou mot de passe incorrect.", email };
+  }
+
+  // « Rester connecté » : 30 jours ; sinon, cookie de session (effacé à la fermeture du navigateur)
+  const duree = formData.get("rester") ? { maxAge: 60 * 60 * 24 * 30 } : {};
+  const jar = await cookies();
+  jar.set(COOKIE_SESSION, "demo", {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: process.env.NODE_ENV === "production",
+    ...duree,
+  });
+  jar.set(COOKIE_CONNECTE, "1", { sameSite: "lax", path: "/", ...duree });
+
+  const suite = String(formData.get("suite") ?? "");
+  redirect(suite.startsWith("/") && !suite.startsWith("//") ? suite : "/mon-compte");
+}
+
+export async function seDeconnecter() {
+  const jar = await cookies();
+  jar.delete(COOKIE_SESSION);
+  jar.delete(COOKIE_CONNECTE);
+  jar.delete(COOKIE_RESILIATION);
+  redirect("/");
+}
+
+// --- Demande des professionnels (/abonnement#professionnels) ----------------------------------------
+
+export type EtatDemandePro = {
+  statut: "idle" | "succes" | "erreur";
+  erreurs?: { nom?: string; email?: string; demande?: string };
+  valeurs?: { nom: string; societe: string; email: string; profil: string; demande: string };
+};
+
+/** TODO : transmettre la demande à l'équipe (e-mail / CRM). */
+export async function envoyerDemandePro(_etat: EtatDemandePro, formData: FormData): Promise<EtatDemandePro> {
+  const valeurs = {
+    nom: String(formData.get("nom") ?? "").trim(),
+    societe: String(formData.get("societe") ?? "").trim(),
+    email: String(formData.get("email") ?? "").trim(),
+    profil: String(formData.get("profil") ?? ""),
+    demande: String(formData.get("demande") ?? "").trim(),
+  };
+  const erreurs: EtatDemandePro["erreurs"] = {};
+  if (!valeurs.nom) erreurs.nom = "Indiquez votre nom.";
+  if (!EMAIL_VALIDE.test(valeurs.email)) erreurs.email = "Saisissez une adresse e-mail valide.";
+  if (valeurs.demande.length < 10) erreurs.demande = "Décrivez votre demande en quelques mots.";
+  if (Object.keys(erreurs).length) return { statut: "erreur", erreurs, valeurs };
+  console.info("[pro] demande reçue", { ...valeurs, demande: `${valeurs.demande.slice(0, 80)}…` });
+  return { statut: "succes", valeurs };
 }

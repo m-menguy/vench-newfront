@@ -56,10 +56,16 @@ const icones = {
 };
 
 /** Titres saisis en majuscules -> casse de phrase, sans article initial (« UN STUDIO » -> « Studio »). */
-function titreLisible(titre: string) {
+export function titreLisible(titre: string) {
   const enMajuscules = /\b\p{Lu}{3,}\b/u.test(titre.replace(/M²/g, "m²"));
   const t = (enMajuscules ? titre.toLowerCase() : titre).replace(/^(un|une|des)\s+/i, "");
   return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+/** Titre court des cartes compactes : « Appartement, 51,3 m² » (surface ajoutée si le titre ne la cite pas). */
+export function titreCarte(v: Vente) {
+  const libelle = titreLisible(v.titre);
+  return v.surface && !/m²|m2\b/i.test(libelle) ? `${libelle}, ${formatSurface(v.surface)}` : libelle;
 }
 
 /** Carte de vente : photo, mise à prix, puis informations clés et dates. */

@@ -6,12 +6,38 @@ export const site = {
   url: "https://www.vench.fr",
 };
 
-export const navigation = [
-  { href: "/ventes", label: "En vente" },
-  { href: "/calendrier", label: "Calendrier" },
-  { href: "/resultats", label: "Résultats des ventes" },
-  { href: "/blog", label: "Blog" },
-];
+/** Back office des avocats (projet vench-newback). À renseigner par environnement. */
+export const urlEspaceAvocats = process.env.NEXT_PUBLIC_URL_ESPACE_AVOCATS ?? "http://localhost:3001";
+
+/** Chiffres clés affichés dans le menu et le bandeau d'accueil (à brancher sur l'API). */
+export const chiffresCles = {
+  ventesAVenir: 545,
+  tribunaux: 160,
+  resultats: 164_000,
+};
+
+export const navigation = {
+  /** Sous-menu « Ventes à venir » */
+  ventes: [
+    {
+      href: "/ventes",
+      label: "Rechercher une vente",
+      description: "Lieu, tribunal, date d'audience, type de bien",
+      icone: "recherche",
+    },
+    {
+      href: "/calendrier",
+      label: "Calendrier des audiences",
+      description: "Les jours de vente, par tribunal ou par département",
+      icone: "calendrier",
+    },
+  ],
+  liens: [
+    { href: "/resultats", label: "Résultats" },
+    { href: "/guide", label: "Comprendre les enchères" },
+    { href: "/abonnement", label: "Tarifs" },
+  ],
+} as const;
 
 export const footerLinks = {
   vench: [

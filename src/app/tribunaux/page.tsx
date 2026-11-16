@@ -19,7 +19,7 @@ export default function TribunauxPage() {
       <ul className="container-site columns-2 gap-6 py-10 text-sm sm:columns-3 lg:columns-5">
         {tribunaux.map((t) => (
           <li key={t.code} className="break-inside-avoid py-0.5">
-            <Link href={`/ventes?tribunal=${encodeURIComponent(t.code)}`} className="hover:text-brand">
+            <Link href={`/tribunaux/${t.slug}`} className="hover:text-brand">
               TJ de {t.nom}
             </Link>
           </li>
