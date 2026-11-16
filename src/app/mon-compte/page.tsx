@@ -107,7 +107,7 @@ async function TableauDeBord({ utilisateur: u }: { utilisateur: Utilisateur }) {
   const titreSection = "mb-3 text-lg font-bold";
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[14rem_1fr]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
       <MenuCompte favorisParDefaut={u.favorisParDefaut} nbAlertes={u.listeAlertes.length} />
 
       <div className="min-w-0 space-y-9">

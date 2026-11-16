@@ -121,15 +121,15 @@ async function Liste({ searchParams }: { searchParams: Promise<SearchParams> }) 
           </p>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-line/80 bg-white">
-            <table className="w-full min-w-[36rem] text-left text-sm">
-              <thead className="border-b border-line/80 text-xs text-muted">
+            <table className="w-full text-left text-sm sm:min-w-[36rem]">
+              <thead className="hidden border-b border-line/80 text-xs text-muted sm:table-header-group">
                 <tr>
                   <th className="px-4 py-3 font-medium">Bien</th>
                   <th className="px-4 py-3 text-right font-medium">Mise à prix</th>
                   <th className="w-56 px-4 py-3 font-medium">Résultat</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line/60">
+              <tbody className="block divide-y divide-line/60 sm:table-row-group">
                 {visibles.map((v) => (
                   <Ligne key={v.id} vente={v} statut={statutResultat(v, ref)} ref_={ref} prixVisibles={prixVisibles} />
                 ))}
@@ -208,8 +208,9 @@ function Ligne({
   const ecart = adjuge ? Math.round(((v.prixAdjudication! - v.miseAPrix) / v.miseAPrix) * 100) : 0;
 
   return (
-    <tr className="align-top">
-      <td className="px-4 py-4">
+    // Mobile : bien et mise à prix sur une ligne, résultat en dessous ; tableau classique dès sm
+    <tr className="grid grid-cols-[minmax(0,1fr)_auto] align-top sm:table-row">
+      <td className="px-4 pt-4 sm:py-4">
         <Link href={`/ventes/${v.slug}`} className="font-semibold hover:text-brand">
           {titreCarte(v)}
         </Link>
@@ -221,8 +222,11 @@ function Ligne({
           {tribunal && ` · TJ de ${tribunal.nom}`}
         </p>
       </td>
-      <td className="px-4 py-4 text-right font-bold whitespace-nowrap">{formatPrix(v.miseAPrix)}</td>
-      <td className="px-4 py-4">
+      <td className="px-4 pt-4 text-right font-bold whitespace-nowrap sm:py-4">
+        <span className="block text-xs font-normal text-muted sm:hidden">Mise à prix</span>
+        {formatPrix(v.miseAPrix)}
+      </td>
+      <td className="col-span-2 px-4 pt-3 pb-4 sm:py-4">
         {statut === "surenchere" && (
           <span className="mb-2 inline-block rounded-md bg-[#efe9fb] px-2 py-0.5 text-xs font-medium text-[#5b3aa6]">
             Surenchère possible, encore {joursRestants} jour{joursRestants > 1 ? "s" : ""}

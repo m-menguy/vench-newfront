@@ -46,8 +46,8 @@ export default function GlossairePage() {
       />
 
       {/* Index alphabétique (collant) */}
-      <nav aria-label="Index alphabétique" className="sticky top-[5.75rem] z-20 border-b border-line/70 bg-white/95 backdrop-blur">
-        <ul className="container-site flex flex-wrap justify-center gap-1 py-3">
+      <nav aria-label="Index alphabétique" className="sticky top-16 z-20 border-b border-line/70 bg-white/95 backdrop-blur">
+        <ul className="container-site flex gap-1 overflow-x-auto py-3 [scrollbar-width:none] lg:flex-wrap lg:justify-center">
           {alphabet.map((l) => (
             <li key={l}>
               {parLettre.has(l) ? (

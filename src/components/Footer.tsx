@@ -56,7 +56,7 @@ export function Footer() {
     <footer className="relative isolate overflow-hidden bg-ink text-white/60">
       <div aria-hidden className="absolute -top-40 -left-40 -z-10 size-[30rem] rounded-full bg-brand/15 blur-3xl" />
 
-      <div className="container-site grid gap-12 py-16 lg:grid-cols-[1.2fr_2fr] lg:gap-16">
+      <div className="container-site grid gap-12 py-12 sm:py-16 lg:grid-cols-[1.2fr_2fr] lg:gap-16">
         <div>
           <Image src="/img/logo-bg-noir.svg" alt="Vench" width={516} height={110} className="h-9 w-auto" />
           <p className="mt-5 max-w-sm text-sm leading-relaxed">
@@ -75,7 +75,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
           <Colonne titre="Découvrir" liens={footerLinks.decouvrir} />
           <Colonne titre="Professionnels" liens={footerLinks.pros} />
           <Colonne titre="Presse partenaire" liens={footerLinks.partenairesPresse} />

@@ -168,8 +168,8 @@ function BasculeVue({ filtres, vue }: { filtres: FiltresVentes; vue: string }) {
 function TableauVentes({ ventes }: { ventes: Vente[] }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-line/80 bg-white">
-      <table className="w-full min-w-[40rem] text-left text-sm">
-        <thead className="border-b border-line/80 text-xs text-muted">
+      <table className="w-full text-left text-sm md:min-w-[40rem]">
+        <thead className="hidden border-b border-line/80 text-xs text-muted md:table-header-group">
           <tr>
             <th className="px-4 py-3 font-medium">Bien</th>
             <th className="px-4 py-3 font-medium">Lieu</th>
@@ -178,22 +178,31 @@ function TableauVentes({ ventes }: { ventes: Vente[] }) {
             <th className="px-4 py-3 text-right font-medium">Mise à prix</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-line/60">
+        <tbody className="block divide-y divide-line/60 md:table-row-group">
           {ventes.map((v) => (
-            <tr key={v.id} className="transition-colors hover:bg-brand-soft/50">
-              <td className="px-4 py-3 font-semibold">
+            // Mobile : ligne compacte (bien et lieu, audience et mise à prix) ; tableau complet dès md
+            <tr
+              key={v.id}
+              className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 px-4 py-3 transition-colors hover:bg-brand-soft/50 md:table-row md:p-0"
+            >
+              <td className="font-semibold md:px-4 md:py-3">
                 <Link href={`/ventes/${v.slug}`} className="hover:text-brand">
                   {titreCarte(v)}
                 </Link>
               </td>
-              <td className="px-4 py-3 whitespace-nowrap text-muted">
+              <td className="row-start-2 text-muted md:px-4 md:py-3 md:whitespace-nowrap">
                 {v.ville} ({v.departementCode})
               </td>
-              <td className="px-4 py-3 whitespace-nowrap text-muted">
+              <td className="hidden px-4 py-3 whitespace-nowrap text-muted md:table-cell">
                 {v.visites[0] ? formatDate(v.visites[0].date) : "—"}
               </td>
-              <td className="px-4 py-3 whitespace-nowrap">{formatDate(v.dateVente)}</td>
-              <td className="px-4 py-3 text-right font-bold whitespace-nowrap">{formatPrix(v.miseAPrix)}</td>
+              <td className="col-start-2 row-start-2 self-end text-right text-xs whitespace-nowrap text-muted md:px-4 md:py-3 md:text-left md:text-sm md:text-ink">
+                <span className="md:hidden">Audience le </span>
+                {formatDate(v.dateVente)}
+              </td>
+              <td className="col-start-2 row-start-1 text-right font-bold whitespace-nowrap md:px-4 md:py-3">
+                {formatPrix(v.miseAPrix)}
+              </td>
             </tr>
           ))}
         </tbody>

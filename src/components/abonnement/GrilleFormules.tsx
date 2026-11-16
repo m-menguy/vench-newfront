@@ -104,7 +104,43 @@ export function GrilleFormules() {
 
       {/* Formules */}
       <div className="mt-6 overflow-x-auto rounded-2xl border border-line/70 bg-white">
-        <table className="w-full min-w-[40rem] border-collapse text-left">
+        {/* Mobile : une carte par formule, les zones l'une sous l'autre */}
+        <div className="divide-y divide-line/70 sm:hidden">
+          {(
+            [
+              { id: "essentiel", titre: "Essentiel", note: "Les ventes à venir", accent: false },
+              { id: "investisseur", titre: "Investisseur", note: "Les ventes + les résultats", accent: true },
+            ] as const
+          ).map((f) => (
+            <div key={f.id} className={`p-5 ${f.accent ? "bg-brand-soft" : ""}`}>
+              {f.accent && (
+                <span className="mb-2 inline-block rounded-md bg-brand px-2 py-0.5 text-[11px] font-semibold text-white">
+                  Le plus choisi
+                </span>
+              )}
+              <p className={`text-base font-bold ${f.accent ? "" : "text-brand-dark"}`}>{f.titre}</p>
+              <p className="text-xs text-muted">{f.note}</p>
+              <ul className="mt-4 space-y-2">
+                {zones.map((z) => (
+                  <li
+                    key={z.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-line/70 bg-white px-4 py-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold">{z.titre}</p>
+                      <Prix montant={prixFormule(f.id, z.id, rythme)} rythme={rythme} />
+                    </div>
+                    <Link href={lienChoisir(f.id, z.id, rythme)} className={boutonChoisir(f.accent)}>
+                      Choisir
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <table className="hidden w-full min-w-[40rem] border-collapse text-left sm:table">
           <caption className="sr-only">Prix des formules par zone</caption>
           <thead>
             <tr>
@@ -166,16 +202,29 @@ export function GrilleFormules() {
               <path d="M6 9l6 6 6-6" />
             </svg>
           </summary>
-          <table className="w-full min-w-[40rem] text-sm">
+          <table className="w-full text-sm">
             <caption className="sr-only">Contenu des formules</caption>
+            <thead className="sm:hidden">
+              <tr className="border-t border-line/50 text-xs">
+                <td />
+                <th scope="col" className="px-2 py-2.5 font-semibold text-brand-dark">
+                  Essentiel
+                </th>
+                <th scope="col" className="bg-brand-soft px-2 py-2.5 font-semibold">
+                  Investisseur
+                </th>
+              </tr>
+            </thead>
             <tbody>
               {contenu.map(([libelle, essentiel, investisseur]) => (
                 <tr key={libelle} className="border-t border-line/50">
-                  <th scope="row" className="w-[38%] px-5 py-2.5 text-left font-normal text-ink/80">
+                  <th scope="row" className="px-4 py-2.5 text-left font-normal text-ink/80 sm:w-[38%] sm:px-5">
                     {libelle}
                   </th>
-                  <td className="px-5 py-2.5 text-center">{essentiel ? coche : tiret}</td>
-                  <td className="bg-brand-soft px-5 py-2.5 text-center">{investisseur ? coche : tiret}</td>
+                  <td className="w-20 px-2 py-2.5 text-center sm:w-auto sm:px-5">{essentiel ? coche : tiret}</td>
+                  <td className="w-24 bg-brand-soft px-2 py-2.5 text-center sm:w-auto sm:px-5">
+                    {investisseur ? coche : tiret}
+                  </td>
                 </tr>
               ))}
             </tbody>
