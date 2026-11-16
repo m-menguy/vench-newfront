@@ -197,7 +197,8 @@ export function GrilleFormules() {
           <div key={p.formule} className="flex items-center justify-between gap-3 rounded-xl bg-white px-4 py-3">
             <div>
               <p className="text-xl font-bold">
-                {formatEuros(p.prix)} <span className="text-xs font-normal whitespace-nowrap text-muted">une seule fois</span>
+                {formatEuros(p.prix)}{" "}
+                <span className="text-xs font-normal whitespace-nowrap text-muted">une seule fois</span>
               </p>
               <p className="text-[11px] text-muted">{p.note}</p>
             </div>

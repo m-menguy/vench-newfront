@@ -1,5 +1,14 @@
 import Link from "next/link";
 
+import {
+  EnTeteOnglet,
+  Garanties,
+  largeurBas,
+  largeurOffres,
+  NoteOffres,
+  titreSection,
+  type Garantie,
+} from "@/components/abonnement/Commun";
 import { GrilleFormules } from "@/components/abonnement/GrilleFormules";
 import { Icone } from "@/components/vente/Icone";
 import { formatEuros, prixFormule, PRIX_PASS_RESULTAT } from "@/lib/offres";
@@ -27,7 +36,7 @@ const pro = {
   ],
 };
 
-const garanties = [
+const garanties: Garantie[] = [
   {
     titre: "Paiement par carte sécurisé",
     texte: "Vos coordonnées bancaires ne sont jamais conservées par Vench.",
@@ -97,28 +106,27 @@ const questions: { question: string; reponse: React.ReactNode }[] = [
 export function Particuliers() {
   return (
     <div className="mt-10">
-      <div className="mx-auto max-w-2xl text-center">
-        <h2 className="text-3xl font-bold tracking-tight">Les formules Vench</h2>
-        <p className="mt-3 text-muted">
-          Essentiel pour suivre les ventes, Investisseur pour avoir aussi les résultats, sur un département ou toute la
-          France. Au mois sans engagement, ou à l&apos;année pour payer moins. Ou un Pass pour tester sur une seule
-          vente.
-        </p>
-      </div>
+      <EnTeteOnglet titre="Les formules Vench">
+        Essentiel pour suivre les ventes, Investisseur pour avoir aussi les résultats, sur un département ou toute la
+        France. Au mois sans engagement, ou à l&apos;année pour payer moins. Ou un Pass pour tester sur une seule vente.
+      </EnTeteOnglet>
 
-      <div className="mx-auto mt-7 max-w-4xl">
+      <div className={`${largeurOffres} mt-7`}>
         <GrilleFormules />
-        <p className="mt-4 text-center text-xs text-muted">
+        <NoteOffres>
           Mensuel sans engagement : payé chaque mois, résiliable à tout moment en ligne, sans frais. Le Pass n&apos;est
           pas renouvelé. Prix TTC.
-        </p>
+        </NoteOffres>
         <p className="mt-1 text-center text-xs text-muted">
           « Le plus choisi » : 66 % des nouveaux abonnements de janvier à septembre 2026 incluent les résultats.
         </p>
       </div>
 
       {/* Vench Pro */}
-      <section aria-labelledby="pro-titre" className="mx-auto mt-12 max-w-4xl rounded-2xl bg-ink p-6 text-white sm:p-8">
+      <section
+        aria-labelledby="pro-titre"
+        className={`${largeurOffres} mt-12 rounded-2xl bg-ink p-6 text-white sm:p-8`}
+      >
         <div className="grid gap-8 lg:grid-cols-[1fr_15rem]">
           <div>
             <h2 id="pro-titre" className="flex flex-wrap items-center gap-3 text-2xl font-bold">
@@ -161,27 +169,14 @@ export function Particuliers() {
         </div>
       </section>
 
-      {/* Garanties */}
-      <ul className="mx-auto mt-10 grid max-w-4xl gap-4 sm:grid-cols-3">
-        {garanties.map((g) => (
-          <li key={g.titre} className="flex gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand">
-              <Icone d={g.icone} />
-            </span>
-            <span>
-              <span className="block text-sm font-semibold">{g.titre}</span>
-              <span className="text-xs text-muted">{g.texte}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
+      <Garanties items={garanties} />
 
       {/* FAQ */}
-      <section aria-labelledby="faq-titre" className="mx-auto mt-14 max-w-3xl">
-        <h2 id="faq-titre" className="text-2xl font-bold">
+      <section aria-labelledby="faq-titre" className={`${largeurBas} mt-14`}>
+        <h2 id="faq-titre" className={`${titreSection} mb-5`}>
           Questions fréquentes
         </h2>
-        <div className="mt-5 space-y-2">
+        <div className="space-y-2">
           {questions.map((q, i) => (
             <details key={q.question} open={i === 0} className="group rounded-xl border border-line/70 bg-white px-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-semibold hover:text-brand [&::-webkit-details-marker]:hidden">
