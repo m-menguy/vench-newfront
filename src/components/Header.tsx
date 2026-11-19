@@ -181,7 +181,7 @@ export function Header() {
               href="/abonnement"
               className="rounded-md bg-brand px-4 py-2 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-brand-dark"
             >
-              S&apos;abonner
+              Je m&apos;abonne
             </Link>
           </div>
 
@@ -254,7 +254,7 @@ export function Header() {
                 onClick={() => setOuvert(false)}
                 className="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
               >
-                S&apos;abonner
+                Je m&apos;abonne
               </Link>
             </div>
           </div>
