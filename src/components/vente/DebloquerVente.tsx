@@ -12,6 +12,7 @@ import {
   formules,
   prixDAppel,
   prixFormule,
+  reductionAnnuelleMax,
   type IdFormule,
   type Rythme,
   type Zone,
@@ -297,7 +298,7 @@ function PanneauSouscription({
                     onChange={setRythme}
                     options={[
                       { id: "mois", label: "Au mois, sans engagement" },
-                      { id: "annee", label: "À l'année, 2 mois offerts" },
+                      { id: "annee", label: `À l'année, jusqu'à ${reductionAnnuelleMax} % moins cher` },
                     ]}
                   />
                 </fieldset>

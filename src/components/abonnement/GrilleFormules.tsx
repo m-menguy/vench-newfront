@@ -3,7 +3,16 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { formatEuros, prixFormule, PRIX_PASS_RESULTAT, type Rythme, type Zone } from "@/lib/offres";
+import {
+  economieAnnuelle,
+  formatEuros,
+  prixFormule,
+  PRIX_PASS_RESULTAT,
+  reductionAnnuelleMax,
+  type IdFormule,
+  type Rythme,
+  type Zone,
+} from "@/lib/offres";
 
 const zones: { id: Zone; titre: string; note: string }[] = [
   { id: "departement", titre: "1 département", note: "Le département de votre choix" },
@@ -44,16 +53,21 @@ const tiret = (
   </span>
 );
 
-function Prix({ montant, rythme }: { montant: number; rythme: Rythme }) {
+function Prix({ formule, zone, rythme }: { formule: IdFormule; zone: Zone; rythme: Rythme }) {
+  const montant = prixFormule(formule, zone, rythme);
   return (
     <div>
       <p className="text-xl font-bold whitespace-nowrap">
         {formatEuros(montant)}
         <span className="text-sm font-normal text-muted"> /{rythme === "mois" ? "mois" : "an"}</span>
       </p>
-      <p className="text-[11px] text-muted">
-        {rythme === "mois" ? "sans engagement" : `soit ${formatEuros(Math.round((montant / 12) * 100) / 100)} par mois`}
-      </p>
+      {rythme === "mois" ? (
+        <p className="text-[11px] text-muted">sans engagement</p>
+      ) : (
+        <p className="text-[11px] font-semibold text-brand-dark">
+          {formatEuros(economieAnnuelle(formule, zone))} d&apos;économie
+        </p>
+      )}
     </div>
   );
 }
@@ -78,7 +92,7 @@ export function GrilleFormules() {
           {(
             [
               { id: "mois", titre: "Mensuel", note: "sans engagement" },
-              { id: "annee", titre: "Annuel", note: "2 mois offerts" },
+              { id: "annee", titre: "Annuel", note: `jusqu'à ${reductionAnnuelleMax} % moins cher` },
             ] as const
           ).map((r) => (
             <label
@@ -128,7 +142,7 @@ export function GrilleFormules() {
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-semibold">{z.titre}</p>
-                      <Prix montant={prixFormule(f.id, z.id, rythme)} rythme={rythme} />
+                      <Prix formule={f.id} zone={z.id} rythme={rythme} />
                     </div>
                     <Link href={lienChoisir(f.id, z.id, rythme)} className={boutonChoisir(f.accent)}>
                       Choisir
@@ -168,7 +182,7 @@ export function GrilleFormules() {
                 </th>
                 <td className="px-5 py-4">
                   <div className="flex items-center justify-between gap-3">
-                    <Prix montant={prixFormule("essentiel", z.id, rythme)} rythme={rythme} />
+                    <Prix formule="essentiel" zone={z.id} rythme={rythme} />
                     <Link href={lienChoisir("essentiel", z.id, rythme)} className={boutonChoisir(false)}>
                       Choisir
                     </Link>
@@ -176,7 +190,7 @@ export function GrilleFormules() {
                 </td>
                 <td className="bg-brand-soft px-5 py-4">
                   <div className="flex items-center justify-between gap-3">
-                    <Prix montant={prixFormule("investisseur", z.id, rythme)} rythme={rythme} />
+                    <Prix formule="investisseur" zone={z.id} rythme={rythme} />
                     <Link href={lienChoisir("investisseur", z.id, rythme)} className={boutonChoisir(true)}>
                       Choisir
                     </Link>

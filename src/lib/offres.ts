@@ -1,5 +1,5 @@
 // Grille tarifaire du tunnel « Débloquer cette vente ».
-// Prix de la page « Les formules Vench ». Tarif annuel = 10 mois (2 mois offerts).
+// Prix de la page « Les formules Vench ».
 
 export type IdFormule = "essentiel" | "investisseur" | "pass";
 export type Zone = "departement" | "france";
@@ -19,14 +19,14 @@ export const formules: {
     id: "essentiel",
     nom: "L'Essentiel",
     resume: "Fiches complètes, documents et alertes",
-    prix: { departement: { mois: 5.9, annee: 59 }, france: { mois: 17.9, annee: 179 } },
+    prix: { departement: { mois: 5.9, annee: 49.9 }, france: { mois: 17.9, annee: 167.9 } },
   },
   {
     id: "investisseur",
     nom: "Investisseur",
     resume: "+ résultats d'adjudication et historique des prix",
     badge: "Le plus choisi",
-    prix: { departement: { mois: 9.9, annee: 99 }, france: { mois: 26.9, annee: 269 } },
+    prix: { departement: { mois: 9.9, annee: 86.9 }, france: { mois: 26.9, annee: 249.9 } },
   },
   {
     id: "pass",
@@ -40,6 +40,22 @@ export function prixFormule(id: IdFormule, zone: Zone, rythme: Rythme) {
   const p = formules.find((f) => f.id === id)!.prix;
   return typeof p === "number" ? p : p[zone][rythme];
 }
+
+/** Ce que l'on économise à l'année par rapport à 12 mois au mois. */
+export function economieAnnuelle(id: IdFormule, zone: Zone) {
+  return Math.round((prixFormule(id, zone, "mois") * 12 - prixFormule(id, zone, "annee")) * 100) / 100;
+}
+
+/** Meilleure réduction de l'annuel sur le mensuel, en % arrondi à l'inférieur (« jusqu'à 29 % moins cher »). */
+export const reductionAnnuelleMax = Math.floor(
+  Math.max(
+    ...(["essentiel", "investisseur"] as const).flatMap((id) =>
+      (["departement", "france"] as const).map(
+        (zone) => (economieAnnuelle(id, zone) / (prixFormule(id, zone, "mois") * 12)) * 100,
+      ),
+    ),
+  ),
+);
 
 /** Pass 1 annonce avec le résultat d'adjudication de la vente */
 export const PRIX_PASS_RESULTAT = 30;
