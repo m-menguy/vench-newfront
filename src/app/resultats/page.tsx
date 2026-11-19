@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { JsonLd } from "@/components/JsonLd";
+import { FiltresActifs } from "@/components/filtres/FiltresActifs";
 import { PanneauFiltres, TriVentes } from "@/components/filtres/PanneauFiltres";
 import { titreCarte } from "@/components/VenteCard";
 import { Icone } from "@/components/vente/Icone";
@@ -10,12 +11,23 @@ import { cadenas, Floute } from "@/components/vente/Reserve";
 import { Pagination, Squelette } from "@/components/ventes/Pagination";
 import { formatDate, formatPrix } from "@/lib/format";
 import { formatEuros, prixFormule } from "@/lib/offres";
-import { nombreFiltres, parseFiltres, urlVentes, type SearchParams } from "@/lib/search-params";
+import {
+  nombreFiltres,
+  parseFiltres,
+  urlVentes,
+  type SearchParams,
+} from "@/lib/search-params";
 import { construireMetadata, filAriane } from "@/lib/seo";
 import { utilisateurConnecte } from "@/lib/session";
 import { chiffresCles } from "@/lib/site";
 import type { StatutResultat, Vente } from "@/lib/types";
-import { DELAI_SURENCHERE, getResultats, getTribunal, statutResultat, dateDuJour } from "@/lib/ventes";
+import {
+  DELAI_SURENCHERE,
+  getResultats,
+  getTribunal,
+  statutResultat,
+  dateDuJour,
+} from "@/lib/ventes";
 
 export const metadata: Metadata = construireMetadata({
   titre: "Résultats des ventes aux enchères immobilières",
@@ -27,7 +39,9 @@ export const metadata: Metadata = construireMetadata({
 const PAR_PAGE = 15;
 const nombre = new Intl.NumberFormat("fr-FR");
 
-export default function ResultatsPage({ searchParams }: PageProps<"/resultats">) {
+export default function ResultatsPage({
+  searchParams,
+}: PageProps<"/resultats">) {
   return (
     <div className="bg-[#faf8f6]">
       <JsonLd donnees={filAriane([{ label: "Résultats" }])} />
@@ -39,15 +53,19 @@ export default function ResultatsPage({ searchParams }: PageProps<"/resultats">)
                 Accueil
               </Link>
             </li>
-            <li className="text-ink before:mr-1 before:text-muted before:content-['›']">Résultats</li>
+            <li className="text-ink before:mr-1 before:text-muted before:content-['›']">
+              Résultats
+            </li>
           </ol>
         </nav>
         <h1 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
           Résultats des ventes aux enchères immobilières
         </h1>
         <p className="mt-2 max-w-3xl text-muted">
-          {nombre.format(chiffresCles.resultats)} ventes jugées. Après chaque audience, l&apos;équipe Vench relève le
-          résultat auprès des avocats, des greffes et des tribunaux : 85 % des résultats sont en ligne sous 3 jours.
+          {nombre.format(chiffresCles.resultats)} ventes jugées. Après chaque
+          audience, l&apos;équipe Vench relève le résultat auprès des avocats,
+          des greffes et des tribunaux : 85 % des résultats sont en ligne sous 3
+          jours.
         </p>
 
         <Suspense fallback={<Squelette />}>
@@ -58,7 +76,11 @@ export default function ResultatsPage({ searchParams }: PageProps<"/resultats">)
   );
 }
 
-async function Liste({ searchParams }: { searchParams: Promise<SearchParams> }) {
+async function Liste({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
   const sp = await searchParams;
   const filtres = parseFiltres(sp);
   const [ventes, sansDate, utilisateur, ref] = await Promise.all([
@@ -95,23 +117,30 @@ async function Liste({ searchParams }: { searchParams: Promise<SearchParams> }) 
             <p className="flex gap-2.5 text-sm text-ink/85">
               <Icone d={cadenas} className="mt-0.5 size-4 text-brand-dark" />
               <span>
-                Les prix d&apos;adjudication sont réservés aux abonnés Investisseur. Le résultat de chaque vente reste
-                visible : adjugée, surenchère, carence, vente reportée…
+                Les prix d&apos;adjudication sont réservés aux abonnés
+                Investisseur. Le résultat de chaque vente reste visible :
+                adjugée, surenchère, carence, vente reportée…
               </span>
             </p>
-            <Link href="/abonnement" className="btn-primary shrink-0 px-4 py-2.5 text-sm">
-              Débloquer dès {formatEuros(prixFormule("investisseur", "departement", "mois"))} par mois
+            <Link
+              href="/abonnement"
+              className="btn-primary shrink-0 px-4 py-2.5 text-sm"
+            >
+              Débloquer dès{" "}
+              {formatEuros(prixFormule("investisseur", "departement", "mois"))}{" "}
+              par mois
             </Link>
           </div>
         )}
 
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted">
-            <strong className="font-semibold text-ink">
-              {nombre.format(ventes.length)} résultat{ventes.length > 1 ? "s" : ""}
-            </strong>{" "}
-            · {nbFiltres === 0 ? "Aucun filtre" : `${nbFiltres} filtre${nbFiltres > 1 ? "s" : ""}`}
+        <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="text-sm font-semibold text-ink">
+            {nombre.format(ventes.length)} résultat
+            {ventes.length > 1 ? "s" : ""}
           </p>
+          <FiltresActifs filtres={filtres} chemin="/resultats" />
+        </div>
+        <div className="mb-4">
           <TriVentes defaut={filtres.tri ?? "date"} mode="resultats" />
         </div>
 
@@ -125,20 +154,34 @@ async function Liste({ searchParams }: { searchParams: Promise<SearchParams> }) 
               <thead className="hidden border-b border-line/80 text-xs text-muted sm:table-header-group">
                 <tr>
                   <th className="px-4 py-3 font-medium">Bien</th>
-                  <th className="px-4 py-3 text-right font-medium">Mise à prix</th>
+                  <th className="px-4 py-3 text-right font-medium">
+                    Mise à prix
+                  </th>
                   <th className="w-56 px-4 py-3 font-medium">Résultat</th>
                 </tr>
               </thead>
               <tbody className="block divide-y divide-line/60 sm:table-row-group">
                 {visibles.map((v) => (
-                  <Ligne key={v.id} vente={v} statut={statutResultat(v, ref)} ref_={ref} prixVisibles={prixVisibles} />
+                  <Ligne
+                    key={v.id}
+                    vente={v}
+                    statut={statutResultat(v, ref)}
+                    ref_={ref}
+                    prixVisibles={prixVisibles}
+                  />
                 ))}
               </tbody>
             </table>
           </div>
         )}
 
-        <Pagination filtres={filtres} vue="liste" page={page} nbPages={nbPages} chemin="/resultats" />
+        <Pagination
+          filtres={filtres}
+          vue="liste"
+          page={page}
+          nbPages={nbPages}
+          chemin="/resultats"
+        />
 
         <div className="mt-10 grid gap-4 md:grid-cols-2">
           <section className="rounded-2xl border border-line/70 bg-white p-6">
@@ -153,12 +196,18 @@ async function Liste({ searchParams }: { searchParams: Promise<SearchParams> }) 
             </dl>
           </section>
           <section className="rounded-2xl bg-ink p-6 text-white">
-            <h2 className="text-lg font-bold">Des statistiques sur votre secteur ?</h2>
+            <h2 className="text-lg font-bold">
+              Des statistiques sur votre secteur ?
+            </h2>
             <p className="mt-3 text-sm text-white/70">
-              Prix d&apos;adjudication moyens, écarts avec la mise à prix, taux de carence : nous préparons des études
-              par tribunal, département ou type de bien pour les professionnels.
+              Prix d&apos;adjudication moyens, écarts avec la mise à prix, taux
+              de carence : nous préparons des études par tribunal, département
+              ou type de bien pour les professionnels.
             </p>
-            <Link href="/contact" className="mt-4 inline-block text-sm font-semibold text-brand-light hover:text-brand">
+            <Link
+              href="/contact"
+              className="mt-4 inline-block text-sm font-semibold text-brand-light hover:text-brand"
+            >
               Nous contacter →
             </Link>
           </section>
@@ -169,12 +218,18 @@ async function Liste({ searchParams }: { searchParams: Promise<SearchParams> }) 
 }
 
 const definitions = [
-  ["Adjugée", "Le bien a trouvé preneur à l'audience : le prix indiqué est celui de la dernière enchère."],
+  [
+    "Adjugée",
+    "Le bien a trouvé preneur à l'audience : le prix indiqué est celui de la dernière enchère.",
+  ],
   [
     "Surenchère possible",
     `Pendant ${DELAI_SURENCHERE} jours après l'audience, toute personne peut surenchérir d'au moins 10 % : le bien est alors remis en vente.`,
   ],
-  ["Vente non requise", "Le créancier n'a pas demandé la vente le jour de l'audience (accord, paiement de la dette…)."],
+  [
+    "Vente non requise",
+    "Le créancier n'a pas demandé la vente le jour de l'audience (accord, paiement de la dette…).",
+  ],
   [
     "Carence d'enchères",
     "Aucune enchère n'a été portée : le bien peut être remis en vente à une mise à prix inférieure.",
@@ -204,14 +259,21 @@ function Ligne({
 }) {
   const tribunal = getTribunal(v.tribunalCode);
   const adjuge = statut === "adjugee" || statut === "surenchere";
-  const joursRestants = DELAI_SURENCHERE - Math.round((Date.parse(ref_) - Date.parse(v.dateVente)) / 86_400_000);
-  const ecart = adjuge ? Math.round(((v.prixAdjudication! - v.miseAPrix) / v.miseAPrix) * 100) : 0;
+  const joursRestants =
+    DELAI_SURENCHERE -
+    Math.round((Date.parse(ref_) - Date.parse(v.dateVente)) / 86_400_000);
+  const ecart = adjuge
+    ? Math.round(((v.prixAdjudication! - v.miseAPrix) / v.miseAPrix) * 100)
+    : 0;
 
   return (
     // Mobile : bien et mise à prix sur une ligne, résultat en dessous ; tableau classique dès sm
     <tr className="grid grid-cols-[minmax(0,1fr)_auto] align-top sm:table-row">
       <td className="px-4 pt-4 sm:py-4">
-        <Link href={`/ventes/${v.slug}`} className="font-semibold hover:text-brand">
+        <Link
+          href={`/ventes/${v.slug}`}
+          className="font-semibold hover:text-brand"
+        >
           {titreCarte(v)}
         </Link>
         <p className="mt-0.5 text-muted">
@@ -223,20 +285,25 @@ function Ligne({
         </p>
       </td>
       <td className="px-4 pt-4 text-right font-bold whitespace-nowrap sm:py-4">
-        <span className="block text-xs font-normal text-muted sm:hidden">Mise à prix</span>
+        <span className="block text-xs font-normal text-muted sm:hidden">
+          Mise à prix
+        </span>
         {formatPrix(v.miseAPrix)}
       </td>
       <td className="col-span-2 px-4 pt-3 pb-4 sm:py-4">
         {statut === "surenchere" && (
           <span className="mb-2 inline-block rounded-md bg-[#efe9fb] px-2 py-0.5 text-xs font-medium text-[#5b3aa6]">
-            Surenchère possible, encore {joursRestants} jour{joursRestants > 1 ? "s" : ""}
+            Surenchère possible, encore {joursRestants} jour
+            {joursRestants > 1 ? "s" : ""}
           </span>
         )}
         {adjuge ? (
           prixVisibles ? (
             <div className="rounded-lg bg-[#e3f4ea] px-3 py-2">
               <p className="text-xs text-[#1f7a4a]">Adjugé à</p>
-              <p className="text-lg leading-tight font-bold text-[#17603a]">{formatPrix(v.prixAdjudication!)}</p>
+              <p className="text-lg leading-tight font-bold text-[#17603a]">
+                {formatPrix(v.prixAdjudication!)}
+              </p>
               <p className="text-xs text-[#1f7a4a]">
                 {ecart >= 0 ? "+" : ""}
                 {ecart} % sur la mise à prix
@@ -259,7 +326,10 @@ function Ligne({
             <span className="inline-block rounded-md bg-surface px-2 py-0.5 text-xs font-medium text-ink/70">
               {etiquettes[statut]}
             </span>
-            <Link href="/contact" className="mt-1.5 block text-xs font-semibold text-brand-dark hover:text-brand">
+            <Link
+              href="/contact"
+              className="mt-1.5 block text-xs font-semibold text-brand-dark hover:text-brand"
+            >
               Demande de résultat
             </Link>
           </div>

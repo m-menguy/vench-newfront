@@ -1,14 +1,24 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { FiltresActifs } from "@/components/filtres/FiltresActifs";
 import { PanneauFiltres, TriVentes } from "@/components/filtres/PanneauFiltres";
 import { CarteVenteCompacte } from "@/components/selection/CarteVenteCompacte";
 import { titreCarte } from "@/components/VenteCard";
 import { Pagination, Squelette } from "@/components/ventes/Pagination";
-import { Alentours, EnTete, SelectSousZone } from "@/components/ventes/Territoire";
+import {
+  Alentours,
+  EnTete,
+  SelectSousZone,
+} from "@/components/ventes/Territoire";
 import { formatDate, formatPrix } from "@/lib/format";
 import { formatEuros, prixDAppel, prixFormule } from "@/lib/offres";
-import { nombreFiltres, parseFiltres, urlVentes, type SearchParams } from "@/lib/search-params";
+import {
+  nombreFiltres,
+  parseFiltres,
+  urlVentes,
+  type SearchParams,
+} from "@/lib/search-params";
 import type { Vente } from "@/lib/types";
 import { contexteTerritorial } from "@/lib/territoires";
 import { getVentesAVenir, type FiltresVentes } from "@/lib/ventes";
@@ -29,7 +39,10 @@ export function PageVentes({
     <div className="bg-[#faf8f6]">
       <div className="container-site pt-8 pb-16">
         <Suspense fallback={<Squelette />}>
-          <Resultats searchParams={searchParams} departementFixe={departementFixe} />
+          <Resultats
+            searchParams={searchParams}
+            departementFixe={departementFixe}
+          />
         </Suspense>
       </div>
     </div>
@@ -43,7 +56,10 @@ async function Resultats({
   searchParams: Promise<SearchParams>;
   departementFixe?: Promise<string>;
 }) {
-  const [sp, departementImpose] = await Promise.all([searchParams, departementFixe]);
+  const [sp, departementImpose] = await Promise.all([
+    searchParams,
+    departementFixe,
+  ]);
   const filtres = parseFiltres(sp);
   if (departementImpose) filtres.departement = departementImpose;
   const vue = sp.vue === "tableau" ? "tableau" : "liste";
@@ -79,20 +95,22 @@ async function Resultats({
         </aside>
 
         <div className="min-w-0">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3">
-              {zone?.sousZones && zone.sousZones.options.length > 1 && <SelectSousZone {...zone.sousZones} />}
-              <p className="text-sm text-muted">
-                <strong className="font-semibold text-ink">
-                  {nombre.format(ventes.length)} vente{ventes.length > 1 ? "s" : ""}
-                </strong>{" "}
-                · {nbFiltres === 0 ? "Aucun filtre" : `${nbFiltres} filtre${nbFiltres > 1 ? "s" : ""}`}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <TriVentes defaut={filtres.tri ?? "date"} />
-              <BasculeVue filtres={filtres} vue={vue} />
-            </div>
+          <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <p className="text-sm font-semibold text-ink">
+              {nombre.format(ventes.length)} vente{ventes.length > 1 ? "s" : ""}
+            </p>
+            <FiltresActifs
+              filtres={filtres}
+              vue={vue}
+              fixes={departementImpose ? ["departement"] : []}
+            />
+          </div>
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            {zone?.sousZones && zone.sousZones.options.length > 1 && (
+              <SelectSousZone {...zone.sousZones} />
+            )}
+            <TriVentes defaut={filtres.tri ?? "date"} />
+            <BasculeVue filtres={filtres} vue={vue} />
           </div>
 
           {visibles.length === 0 ? (
@@ -111,19 +129,33 @@ async function Resultats({
             </ul>
           )}
 
-          <Pagination filtres={filtres} vue={vue} page={page} nbPages={nbPages} />
+          <Pagination
+            filtres={filtres}
+            vue={vue}
+            page={page}
+            nbPages={nbPages}
+          />
 
           <div className="mt-10 flex flex-col gap-5 rounded-2xl bg-brand-soft px-6 py-7 sm:px-8 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl">
               <p className="font-display text-xl leading-tight font-bold">
-                Adresse, documents et avocat : sur chaque fiche, pour les abonnés
+                Adresse, documents et avocat : sur chaque fiche, pour les
+                abonnés
               </p>
               <p className="mt-2 text-sm text-muted">
-                Les ventes de votre département dès {formatEuros(prixDAppel)} par mois, sans engagement. Les résultats
-                avec la formule Investisseur, dès {formatEuros(prixFormule("investisseur", "departement", "mois"))}.
+                Les ventes de votre département dès {formatEuros(prixDAppel)}{" "}
+                par mois, sans engagement. Les résultats avec la formule
+                Investisseur, dès{" "}
+                {formatEuros(
+                  prixFormule("investisseur", "departement", "mois"),
+                )}
+                .
               </p>
             </div>
-            <Link href="/abonnement" className="btn-primary shrink-0 px-6 py-3 text-sm">
+            <Link
+              href="/abonnement"
+              className="btn-primary shrink-0 px-6 py-3 text-sm"
+            >
               Voir les formules
             </Link>
           </div>
@@ -141,10 +173,18 @@ function BasculeVue({ filtres, vue }: { filtres: FiltresVentes; vue: string }) {
       label: "Liste",
       icone: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
     },
-    { cle: "tableau", label: "Tableau", icone: <path d="M4 6h16M4 12h16M4 18h16" /> },
+    {
+      cle: "tableau",
+      label: "Tableau",
+      icone: <path d="M4 6h16M4 12h16M4 18h16" />,
+    },
   ];
   return (
-    <div className="inline-flex rounded-md border border-line bg-white p-0.5" role="group" aria-label="Affichage">
+    <div
+      className="inline-flex rounded-md border border-line bg-white p-0.5"
+      role="group"
+      aria-label="Affichage"
+    >
       {options.map((o) => (
         <Link
           key={o.cle}
@@ -155,7 +195,14 @@ function BasculeVue({ filtres, vue }: { filtres: FiltresVentes; vue: string }) {
             vue === o.cle ? "bg-ink text-white" : "text-ink/70 hover:text-ink"
           }`}
         >
-          <svg viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+          <svg
+            viewBox="0 0 24 24"
+            className="size-3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden
+          >
             {o.icone}
           </svg>
           {o.label}
