@@ -117,9 +117,7 @@ export function Header() {
   const ventesActif = navigation.ventes.some((item) => estActif(item.href));
 
   const lienActif = (actif: boolean) =>
-    `relative block py-2 text-sm whitespace-nowrap after:absolute after:-bottom-0.5 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-brand ${
-      actif ? "font-medium text-ink after:scale-100" : `${lien} after:scale-0`
-    }`;
+    `block py-2 text-sm whitespace-nowrap ${actif ? "font-medium text-ink" : lien}`;
 
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-white">
@@ -177,7 +175,7 @@ export function Header() {
               >
                 <path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0zM8 21h8" />
               </svg>
-              Espace avocats
+              Espace professionnels
             </a>
             <Link
               href="/abonnement"
@@ -233,7 +231,6 @@ export function Header() {
                     className={`flex items-center gap-2 py-2.5 ${lien}`}
                   >
                     {item.label}
-                    {estActif(item.href) && <span aria-hidden className="size-1.5 rounded-full bg-brand" />}
                   </Link>
                 </li>
               ))}
@@ -250,7 +247,7 @@ export function Header() {
                 href={`${urlEspaceAvocats}/connexion`}
                 className="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-surface"
               >
-                Espace avocats
+                Espace professionnels
               </a>
               <Link
                 href="/abonnement"
