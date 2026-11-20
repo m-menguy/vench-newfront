@@ -13,6 +13,7 @@ import { CalculFrais } from "@/components/vente/CalculFrais";
 import { DebloquerVente } from "@/components/vente/DebloquerVente";
 import { Icone, icones } from "@/components/vente/Icone";
 import { OngletsCarte } from "@/components/vente/OngletsCarte";
+import { BoutonsRappel } from "@/components/rappels/BoutonRappel";
 import { cadenas, Floute, MentionReservee } from "@/components/vente/Reserve";
 import { ajouterHeures, lienAgenda } from "@/lib/agenda";
 import { consignation } from "@/lib/frais";
@@ -405,6 +406,14 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
                   </ul>
                 ) : (
                   <p className="text-muted">Aucune date de visite n&apos;a encore été communiquée.</p>
+                )}
+                {!adjugee && (
+                  <BoutonsRappel
+                    id={vente.id}
+                    visite={vente.visites.length > 0}
+                    connecte={Boolean(utilisateur)}
+                    suite={`/ventes/${vente.slug}`}
+                  />
                 )}
                 {!abonne && (
                   <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">

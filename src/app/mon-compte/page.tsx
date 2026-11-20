@@ -6,13 +6,17 @@ import { annulerResiliation } from "@/app/actions";
 import { carteCompte, ChargementCompte } from "@/components/compte/PageCompte";
 import { GrilleFavoris, InterrupteurAlerte, MenuCompte } from "@/components/compte/EspaceClient";
 import { FormulaireConnexion } from "@/components/compte/FormulaireConnexion";
+import { PopupRappels } from "@/components/rappels/PopupRappels";
 import { CarteVenteCompacte } from "@/components/selection/CarteVenteCompacte";
+import { titreLisible } from "@/components/VenteCard";
+import { ajouterHeures } from "@/lib/agenda";
 import { Icone } from "@/components/vente/Icone";
 import { formatDateTexte } from "@/lib/format";
 import { formatEuros, prixFormule } from "@/lib/offres";
 import { construireMetadata } from "@/lib/seo";
 import { COMPTES_TEST, utilisateurConnecte, type Utilisateur } from "@/lib/session";
-import { getVentesAVenir } from "@/lib/ventes";
+import type { Echeance } from "@/lib/rappels";
+import { getTribunal, getVentesAVenir } from "@/lib/ventes";
 
 export const metadata: Metadata = construireMetadata({
   titre: "Mon espace",
@@ -99,6 +103,29 @@ async function TableauDeBord({ utilisateur: u }: { utilisateur: Utilisateur }) {
   const a = u.abonnement;
   const aVenir = await getVentesAVenir();
   const cartes = aVenir.map((v) => ({ id: v.id, carte: <CarteVenteCompacte vente={v} abonne={Boolean(a)} /> }));
+  // Visites et audiences à venir : la pop-up retient celles des ventes suivies, à J-7 et J-1
+  const echeances: Echeance[] = aVenir.flatMap((v) => {
+    const commun = { venteId: v.id, titre: titreLisible(v.titre), ville: v.ville, slug: v.slug };
+    const tribunal = getTribunal(v.tribunalCode);
+    return [
+      ...v.visites.map((vi) => ({
+        ...commun,
+        type: "visite" as const,
+        date: vi.date,
+        heure: vi.debut,
+        fin: vi.fin,
+        lieu: `${v.ville} (${v.codePostal})`,
+      })),
+      {
+        ...commun,
+        type: "vente" as const,
+        date: v.dateVente,
+        heure: v.heureVente,
+        fin: ajouterHeures(v.heureVente, 2),
+        lieu: tribunal ? `Tribunal judiciaire de ${tribunal.nom}` : "Tribunal judiciaire",
+      },
+    ];
+  });
   const auMois = a?.periodicite === "mois";
   const prixAnnuel = a
     ? prixFormule(a.formule === "Investisseur" ? "investisseur" : "essentiel", "departement", "annee")
@@ -108,6 +135,7 @@ async function TableauDeBord({ utilisateur: u }: { utilisateur: Utilisateur }) {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[14rem_minmax(0,1fr)]">
+      <PopupRappels echeances={echeances} favorisParDefaut={u.favorisParDefaut} />
       <MenuCompte favorisParDefaut={u.favorisParDefaut} nbAlertes={u.listeAlertes.length} />
 
       <div className="min-w-0 space-y-9">
