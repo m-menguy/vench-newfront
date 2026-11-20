@@ -13,7 +13,9 @@ export const urlEspaceAvocats = process.env.NEXT_PUBLIC_URL_ESPACE_AVOCATS ?? "h
 export const chiffresCles = {
   ventesAVenir: 545,
   tribunaux: 160,
-  resultats: 164_000,
+  resultats: 164_655,
+  /** Part des résultats publiés dans les 3 jours suivant l'audience, en %. */
+  resultatsSous3Jours: 85,
 };
 
 export const navigation = {
@@ -40,35 +42,42 @@ export const navigation = {
 } as const;
 
 export const footerLinks = {
+  ventes: [
+    { href: "/ventes", label: "Ventes à venir" },
+    { href: "/calendrier", label: "Calendrier des audiences" },
+    { href: "/calendrier?par=departement", label: "Par département" },
+    { href: "/tribunaux", label: "Par tribunal" },
+    { href: "/resultats", label: "Résultats" },
+  ],
+  comprendre: [
+    { href: "/guide", label: "Guide des enchères" },
+    { href: "/faq", label: "Questions fréquentes" },
+    { href: "/glossaire", label: "Glossaire" },
+    { href: "/blog", label: "Blog" },
+  ],
+  pros: [
+    { href: "/deposer-une-annonce", label: "Publier une vente" },
+    { href: "/services-professionnels", label: "Devenir avocat partenaire" },
+    { href: "/avocats", label: "Avocats" },
+    { href: "/tribunaux", label: "Tribunaux" },
+  ],
   vench: [
+    { href: "/qui-sommes-nous", label: "Qui sommes-nous" },
+    { href: "/abonnement", label: "Tarifs" },
     { href: "/contact", label: "Contact" },
-    { href: "/qui-sommes-nous", label: "Qui sommes-nous ?" },
+  ],
+  legal: [
     { href: "/mentions-legales", label: "Mentions légales" },
-    { href: "/informations-cookies", label: "Informations cookies" },
+    { href: "/confidentialite", label: "Confidentialité" },
+    { href: "/cgv", label: "CGV" },
+    { href: "/informations-cookies", label: "Cookies" },
   ],
-  partenairesPresse: [
-    { href: "https://www.petitesaffiches.fr", label: "Petites Affiches des Alpes-Maritimes" },
-    { href: "https://www.affiches-parisiennes.com", label: "Affiches Parisiennes" },
-    { href: "https://www.nouvellespublications.com", label: "Les Nouvelles Publications" },
-    { href: "https://www.le-tout-lyon.fr", label: "Tout Lyon" },
-  ],
+  /** Utilisé par la page abonnement (offre professionnels). */
   partenairesMetier: [
     { href: "https://www.immolegal.com", label: "Immolegal" },
     { href: "https://www.ferrari.fr", label: "Agence Ferrari & Cie" },
     { href: "https://www.claude-et-goy.com", label: "Claude & Goy" },
     { href: "https://www.publilegal.fr", label: "Publilegal" },
     { href: "https://www.legal2digital.fr", label: "Legal2digital" },
-  ],
-  pros: [
-    { href: "/contact", label: "Demande d'information" },
-    { href: "/deposer-une-annonce", label: "Déposer une annonce" },
-    { href: "/services-professionnels", label: "Nos services" },
-    { href: "/contact", label: "Avocats des ventes - se faire référencer" },
-  ],
-  decouvrir: [
-    { href: "/guide", label: "Guide des ventes aux enchères" },
-    { href: "/faq", label: "FAQ" },
-    { href: "/tribunaux", label: "Annuaire tribunaux" },
-    { href: "/glossaire", label: "Glossaire" },
   ],
 };
