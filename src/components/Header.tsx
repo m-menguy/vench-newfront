@@ -175,7 +175,7 @@ export function Header() {
               >
                 <path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0zM8 21h8" />
               </svg>
-              Espace professionnels
+              Espace professionnel
             </a>
             <Link
               href="/abonnement"
@@ -247,7 +247,7 @@ export function Header() {
                 href={`${urlEspaceAvocats}/connexion`}
                 className="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-surface"
               >
-                Espace professionnels
+                Espace professionnel
               </a>
               <Link
                 href="/abonnement"
