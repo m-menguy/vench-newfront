@@ -16,6 +16,7 @@ import { OngletsCarte } from "@/components/vente/OngletsCarte";
 import { BoutonsRappel } from "@/components/rappels/BoutonRappel";
 import { cadenas, Floute, MentionReservee } from "@/components/vente/Reserve";
 import { lienAgenda } from "@/lib/agenda";
+import { getCabinet } from "@/lib/cabinet";
 import { consignation } from "@/lib/frais";
 import { coordonneesCommune } from "@/lib/geo";
 import { dateHeureParis, formatDate, formatDateLongue, formatPrix, formatSurface } from "@/lib/format";
@@ -122,11 +123,13 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
   const vente = await getVente(await slug);
   if (!vente) notFound();
 
-  const [utilisateur, repere, duDepartement, centre] = await Promise.all([
+  const [utilisateur, repere, duDepartement, centre, cabinet] = await Promise.all([
     utilisateurConnecte(),
     getRepereDePrix(vente),
     getVentesAVenir({ departement: vente.departementCode }),
     coordonneesCommune(vente.ville, vente.codePostal),
+    // TODO : fiche du cabinet rattaché à la vente (une seule fiche de démonstration en attendant l'API)
+    getCabinet(),
   ]);
   const abonne = Boolean(utilisateur?.abonnement);
 
@@ -481,59 +484,130 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
 
             {/* Avocat */}
             <Section titre="L'avocat qui conduit la vente">
-              <div className={`${carte} flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between`}>
-                <div className="text-sm">
-                  {abonne ? (
-                    <>
-                      <p className="text-base font-semibold">{vente.avocat.nom}</p>
-                      <p className="mt-1 text-muted">{vente.avocat.adresse}</p>
-                      {vente.avocat.email && (
-                        <a href={`mailto:${vente.avocat.email}`} className="mt-2 block text-brand hover:underline">
-                          {vente.avocat.email}
+              <div className={carte}>
+                <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0 text-sm">
+                    {abonne ? (
+                      <>
+                        <p className="text-base font-semibold">{cabinet.nom}</p>
+                        {cabinet.barreau && <p className="text-muted">Avocats au barreau de {cabinet.barreau}</p>}
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-base font-semibold">
+                          <Floute leurre="Cabinet Prénom Nom & Associés" />
+                        </p>
+                        <p className="mt-1 text-muted">
+                          <Floute leurre="00 rue de l'Exemple, 00000 Ville" />
+                        </p>
+                        <MentionReservee className="mt-2" />
+                      </>
+                    )}
+                  </div>
+                  <div className="grid shrink-0 gap-2 print:hidden">
+                    {abonne ? (
+                      <>
+                        <a
+                          href={`mailto:${cabinet.email}?subject=${encodeURIComponent(`Vente référence ${vente.id}, ${vente.ville}`)}`}
+                          className="btn-primary"
+                        >
+                          Demande d&apos;informations
                         </a>
+                        <Link href="/blog/avocat-ventes-encheres-immobilieres-judiciaires" className="btn-outline">
+                          Trouver un avocat pour enchérir
+                        </Link>
+                      </>
+                    ) : (
+                      <>
+                        <span aria-disabled className={boutonVerrouille}>
+                          <Icone d={cadenas} className="size-3.5" />
+                          Demande d&apos;informations
+                        </span>
+                        <span aria-disabled className={boutonVerrouille}>
+                          <Icone d={cadenas} className="size-3.5" />
+                          Trouver un avocat pour enchérir
+                        </span>
+                        <MentionReservee lien={false} className="justify-center" />
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {abonne && (
+                  <>
+                    {cabinet.description && (
+                      <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink/80">{cabinet.description}</p>
+                    )}
+                    {cabinet.domaines.length > 0 && (
+                      <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Domaines d'intervention">
+                        {cabinet.domaines.map((d) => (
+                          <li key={d} className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs text-brand-dark">
+                            {d}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <div className="mt-5 grid gap-5 border-t border-line/70 pt-5 text-sm sm:grid-cols-2">
+                      <div>
+                        <p className="text-xs font-semibold text-muted">Coordonnées</p>
+                        <p className="mt-1.5 text-ink/80">
+                          {cabinet.adresse}
+                          <br />
+                          {cabinet.codePostal} {cabinet.ville}
+                        </p>
+                        <a
+                          href={`tel:${cabinet.telephone.replace(/\s/g, "")}`}
+                          className="mt-1.5 block font-semibold hover:text-brand"
+                        >
+                          {cabinet.telephone}
+                        </a>
+                        <a href={`mailto:${cabinet.email}`} className="block text-brand-dark hover:text-brand">
+                          {cabinet.email}
+                        </a>
+                        {cabinet.siteWeb && (
+                          <a
+                            href={cabinet.siteWeb}
+                            target="_blank"
+                            rel="noopener"
+                            className="block truncate text-brand-dark hover:text-brand"
+                          >
+                            {cabinet.siteWeb.replace(/^https?:\/\//, "")}
+                          </a>
+                        )}
+                      </div>
+                      {cabinet.avocats.length > 0 && (
+                        <div>
+                          <p className="text-xs font-semibold text-muted">Avocats du cabinet</p>
+                          <ul className="mt-1.5 space-y-2">
+                            {cabinet.avocats.map((a) => (
+                              <li key={a.nom}>
+                                <span className="font-medium">{a.nom}</span>{" "}
+                                <span className="text-muted">· {a.fonction}</span>
+                                {(a.telephone || a.email) && (
+                                  <span className="block text-xs text-ink/70">
+                                    {a.telephone}
+                                    {a.telephone && a.email && " · "}
+                                    {a.email && (
+                                      <a href={`mailto:${a.email}`} className="hover:text-brand">
+                                        {a.email}
+                                      </a>
+                                    )}
+                                  </span>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       )}
-                    </>
-                  ) : (
-                    <>
-                      <p className="text-base font-semibold">
-                        <Floute leurre="Maître Prénom Nom, avocat" />
-                      </p>
-                      <p className="mt-1 text-muted">
-                        <Floute leurre="00 rue de l'Exemple, 00000 Ville" />
-                      </p>
-                      <MentionReservee className="mt-2" />
-                    </>
-                  )}
-                  <p className="mt-3 max-w-md text-xs text-muted">
-                    L&apos;avocat poursuivant représente le créancier : il renseigne sur la vente mais ne peut pas
-                    enchérir pour vous. Pour enchérir, mandatez un avocat inscrit au barreau{" "}
-                    {tribunal ? `de ${tribunal.nom}` : "du tribunal"}.
-                  </p>
-                </div>
-                <div className="grid shrink-0 gap-2 print:hidden">
-                  {abonne ? (
-                    <>
-                      <Link href="/contact" className="btn-primary">
-                        Demande d&apos;informations
-                      </Link>
-                      <Link href="/blog/avocat-ventes-encheres-immobilieres-judiciaires" className="btn-outline">
-                        Trouver un avocat pour enchérir
-                      </Link>
-                    </>
-                  ) : (
-                    <>
-                      <span aria-disabled className={boutonVerrouille}>
-                        <Icone d={cadenas} className="size-3.5" />
-                        Demande d&apos;informations
-                      </span>
-                      <span aria-disabled className={boutonVerrouille}>
-                        <Icone d={cadenas} className="size-3.5" />
-                        Trouver un avocat pour enchérir
-                      </span>
-                      <MentionReservee lien={false} className="justify-center" />
-                    </>
-                  )}
-                </div>
+                    </div>
+                  </>
+                )}
+
+                <p className="mt-5 max-w-2xl border-t border-line/70 pt-4 text-xs text-muted">
+                  L&apos;avocat poursuivant représente le créancier : il renseigne sur la vente mais ne peut pas enchérir
+                  pour vous. Pour enchérir, mandatez un avocat inscrit au barreau{" "}
+                  {tribunal ? `de ${tribunal.nom}` : "du tribunal"}.
+                </p>
               </div>
             </Section>
 
