@@ -3,26 +3,35 @@
 import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
 
-import { seConnecter, type EtatConnexion } from "@/app/actions";
+import { seConnecter, seConnecterPro, type EtatConnexion } from "@/app/actions";
 
 const libelle = "mb-1.5 block text-sm font-semibold";
 
 export function FormulaireConnexion({
   suite,
   accesTest,
+  espace = "abonne",
+  noteTest = "Compte abonné Investisseur sur l'Essonne (91).",
 }: {
   suite?: string;
   /** Compte de démonstration proposé en préproduction */
   accesTest?: { email: string; motDePasse: string };
+  /** Espace à ouvrir : abonné (par défaut) ou professionnel */
+  espace?: "abonne" | "pro";
+  noteTest?: string;
 }) {
   const form = useRef<HTMLFormElement>(null);
   const remplir = () => {
     const champs = form.current?.elements;
     if (!champs || !accesTest) return;
     (champs.namedItem("email") as HTMLInputElement).value = accesTest.email;
-    (champs.namedItem("motDePasse") as HTMLInputElement).value = accesTest.motDePasse;
+    (champs.namedItem("motDePasse") as HTMLInputElement).value =
+      accesTest.motDePasse;
   };
-  const [etat, action, enCours] = useActionState<EtatConnexion, FormData>(seConnecter, { statut: "idle" });
+  const [etat, action, enCours] = useActionState<EtatConnexion, FormData>(
+    espace === "pro" ? seConnecterPro : seConnecter,
+    { statut: "idle" },
+  );
   const [visible, setVisible] = useState(false);
 
   return (
@@ -30,7 +39,10 @@ export function FormulaireConnexion({
       {suite && <input type="hidden" name="suite" value={suite} />}
 
       {etat.statut === "erreur" && (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800">
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800"
+        >
           {etat.message}
         </p>
       )}
@@ -57,7 +69,10 @@ export function FormulaireConnexion({
           <label htmlFor="connexion-mdp" className="text-sm font-semibold">
             Mot de passe
           </label>
-          <Link href="/contact" className="text-xs font-medium text-brand-dark hover:text-brand">
+          <Link
+            href="/contact"
+            className="text-xs font-medium text-brand-dark hover:text-brand"
+          >
             Mot de passe oublié ?
           </Link>
         </div>
@@ -82,11 +97,20 @@ export function FormulaireConnexion({
       </div>
 
       <label className="flex items-center gap-2.5 text-sm text-ink/80">
-        <input type="checkbox" name="rester" defaultChecked className="size-4 accent-brand" />
+        <input
+          type="checkbox"
+          name="rester"
+          defaultChecked
+          className="size-4 accent-brand"
+        />
         Rester connecté sur cet appareil
       </label>
 
-      <button type="submit" disabled={enCours} className="btn-primary h-11 w-full text-sm disabled:opacity-60">
+      <button
+        type="submit"
+        disabled={enCours}
+        className="btn-primary h-11 w-full text-sm disabled:opacity-60"
+      >
         {enCours ? "Connexion…" : "Se connecter"}
       </button>
 
@@ -94,10 +118,16 @@ export function FormulaireConnexion({
         <div className="rounded-lg border border-dashed border-ink/25 px-4 py-3 text-xs text-ink/75">
           <p className="font-semibold text-ink">Accès de test</p>
           <p className="mt-1">
-            E-mail <code className="rounded bg-surface px-1 py-0.5">{accesTest.email}</code> · mot de passe{" "}
-            <code className="rounded bg-surface px-1 py-0.5">{accesTest.motDePasse}</code>
+            E-mail{" "}
+            <code className="rounded bg-surface px-1 py-0.5">
+              {accesTest.email}
+            </code>{" "}
+            · mot de passe{" "}
+            <code className="rounded bg-surface px-1 py-0.5">
+              {accesTest.motDePasse}
+            </code>
           </p>
-          <p className="mt-1 text-muted">Compte abonné Investisseur sur l&apos;Essonne (91).</p>
+          <p className="mt-1 text-muted">{noteTest}</p>
           <button
             type="button"
             onClick={remplir}

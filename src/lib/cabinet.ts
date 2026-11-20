@@ -1,4 +1,4 @@
-// Fiche du cabinet d'avocats, renseignée depuis l'espace professionnel.
+// Fiche du cabinet d'avocats affichée sur les fiches de vente (alimentée par le profil du cabinet).
 // TODO : lire et enregistrer via l'API du back office (données de démonstration en attendant).
 
 export type AvocatCabinet = {
@@ -44,32 +44,32 @@ export const FONCTIONS = [
 export const LONGUEUR_DESCRIPTION = 800;
 
 const DEMO: Cabinet = {
-  nom: "Cabinet Dupont & Associés",
-  barreau: "Créteil",
+  nom: "SCP Duval & Associés",
+  barreau: "Bordeaux",
   description:
-    "Le cabinet accompagne les créanciers et les acquéreurs dans les ventes aux enchères immobilières devant les tribunaux judiciaires d'Île-de-France : saisies immobilières, licitations et enchères pour le compte de particuliers comme d'investisseurs.",
+    "Le cabinet Duval & Associés accompagne depuis 1995 créanciers, particuliers et entreprises dans les saisies immobilières et les ventes aux enchères devant les tribunaux judiciaires de Bordeaux et de Libourne.",
   domaines: [
     "Saisie immobilière",
     "Licitation",
     "Enchères pour le compte d'acquéreurs",
   ],
-  adresse: "12 avenue du Général de Gaulle",
-  codePostal: "94000",
-  ville: "Créteil",
-  email: "contact@dupont-avocats.fr",
-  telephone: "01 23 45 67 89",
-  siteWeb: "https://www.dupont-avocats.fr",
+  adresse: "12, cours de l'Intendance",
+  codePostal: "33000",
+  ville: "Bordeaux",
+  email: "contact@duval-associes.fr",
+  telephone: "05 56 00 17 71",
+  siteWeb: "https://www.duval-associes.fr",
   avocats: [
     {
-      nom: "Alain Dupont",
+      nom: "Claire Duval",
       fonction: "Associé",
-      email: "a.dupont@dupont-avocats.fr",
-      telephone: "01 23 45 67 80",
+      email: "c.duval@duval-associes.fr",
+      telephone: "05 56 00 17 72",
     },
     {
-      nom: "Claire Martin",
+      nom: "Thomas Leroy",
       fonction: "Collaborateur",
-      email: "c.martin@dupont-avocats.fr",
+      email: "t.leroy@duval-associes.fr",
     },
   ],
 };
