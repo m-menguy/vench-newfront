@@ -1,14 +1,33 @@
 "use client";
 
+import { useState } from "react";
+
 import { coeur, useFavori } from "@/components/selection/BoutonFavori";
 import { Icone, icones } from "@/components/vente/Icone";
 
 const bouton =
   "inline-flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium text-ink/80 transition-colors hover:border-brand hover:text-brand";
 
-/** Favoris, audience dans l'agenda, impression. */
-export function ActionsVente({ id, lienAudience }: { id: number; lienAudience?: string }) {
+/** Favoris, partage de l'annonce, impression. */
+export function ActionsVente({ id, titre }: { id: number; titre: string }) {
   const { actif, basculer } = useFavori(id);
+  const [copie, setCopie] = useState(false);
+
+  // Partage natif (mobile, certains navigateurs), sinon copie du lien
+  const partager = async () => {
+    const url = window.location.href.split(/[?#]/)[0];
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: titre, url });
+      } catch {}
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopie(true);
+      setTimeout(() => setCopie(false), 2500);
+    } catch {}
+  };
 
   return (
     <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap print:hidden">
@@ -30,12 +49,10 @@ export function ActionsVente({ id, lienAudience }: { id: number; lienAudience?: 
         </svg>
         {actif ? "Dans vos favoris" : "Ajouter aux favoris"}
       </button>
-      {lienAudience && (
-        <a href={lienAudience} download="audience-vench.ics" className={bouton}>
-          <Icone d={icones.agenda} />
-          Ajouter l&apos;audience à mon agenda
-        </a>
-      )}
+      <button type="button" onClick={partager} className={`${bouton} ${copie ? "text-brand" : ""}`}>
+        <Icone d={icones.partager} />
+        <span aria-live="polite">{copie ? "Lien copié" : "Partager l'annonce"}</span>
+      </button>
       <button
         type="button"
         onClick={() => window.print()}
