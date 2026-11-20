@@ -2,6 +2,8 @@
 
 /** Droits de mutation : taux de droit commun (départements au taux plafond). */
 const TAUX_DROITS = 0.0580665;
+/** Marchand de biens assujetti à la TVA qui s'engage à revendre sous 5 ans (art. 1115 CGI) : taux réduit. */
+const TAUX_DROITS_MARCHAND = 0.00715;
 const CONTRIBUTION_SECURITE_IMMOBILIERE = 0.001;
 const TVA = 0.2;
 
@@ -26,9 +28,9 @@ function emolumentsHT(prix: number) {
 
 export type DetailFrais = { droits: number; emoluments: number; contribution: number; total: number };
 
-export function estimerFrais(prix: number): DetailFrais {
+export function estimerFrais(prix: number, { marchandDeBiens = false } = {}): DetailFrais {
   const p = Math.max(0, prix);
-  const droits = p * TAUX_DROITS;
+  const droits = p * (marchandDeBiens ? TAUX_DROITS_MARCHAND : TAUX_DROITS);
   const emoluments = emolumentsHT(p) * (1 + TVA);
   const contribution = p * CONTRIBUTION_SECURITE_IMMOBILIERE;
   return { droits, emoluments, contribution, total: droits + emoluments + contribution };

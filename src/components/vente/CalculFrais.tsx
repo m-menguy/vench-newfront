@@ -11,10 +11,11 @@ const nombre = new Intl.NumberFormat("fr-FR");
 export function CalculFrais({ miseAPrix }: { miseAPrix: number }) {
   const [saisie, setSaisie] = useState(nombre.format(miseAPrix));
   const prix = Number(saisie.replace(/\D/g, "")) || 0;
-  const frais = estimerFrais(prix);
+  const [marchand, setMarchand] = useState(false);
+  const frais = estimerFrais(prix, { marchandDeBiens: marchand });
 
   const lignes = [
-    ["Droits d'enregistrement (5,81 %)", frais.droits],
+    [`Droits d'enregistrement (${marchand ? "0,715" : "5,81"} %)`, frais.droits],
     ["Émoluments de l'avocat (TTC)", frais.emoluments],
     ["Contribution de sécurité immobilière", frais.contribution],
   ] as const;
@@ -38,6 +39,16 @@ export function CalculFrais({ miseAPrix }: { miseAPrix: number }) {
         <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-muted">€</span>
       </div>
 
+      <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={marchand}
+          onChange={(e) => setMarchand(e.target.checked)}
+          className="size-4 accent-brand"
+        />
+        Calculer pour un marchand de biens
+      </label>
+
       <dl className="mt-4 divide-y divide-line/70 text-sm">
         {lignes.map(([libelle, montant]) => (
           <div key={libelle} className="flex justify-between gap-4 py-2">
@@ -57,6 +68,8 @@ export function CalculFrais({ miseAPrix }: { miseAPrix: number }) {
       <p className="mt-3 text-xs text-muted">
         Estimation indicative, hors frais préalables de la procédure (annoncés à l&apos;audience) et honoraires de
         votre avocat.
+        {marchand &&
+          " Taux réduit réservé au marchand de biens assujetti à la TVA qui s'engage à revendre sous 5 ans : à défaut, les droits de droit commun redeviennent dus."}
       </p>
     </div>
   );
