@@ -3,13 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { chiffresCles, navigation } from "@/lib/site";
-
-// Témoin de connexion lisible côté client (cf. COOKIE_CONNECTE dans lib/session.ts)
-const estConnecte = () => /(?:^|; )vench_connecte=/.test(document.cookie);
-const sansAbonnement = () => () => {};
 
 const boutonEspace =
   "inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-2 text-sm font-semibold whitespace-nowrap text-ink transition-colors hover:border-brand hover:text-brand aria-[current=page]:border-brand";
@@ -110,7 +106,6 @@ function MenuVentes({ actif }: { actif: boolean }) {
 
 export function Header() {
   const pathname = usePathname();
-  const connecte = useSyncExternalStore(sansAbonnement, estConnecte, () => false);
   const [ouvert, setOuvert] = useState(false);
 
   const estActif = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -162,7 +157,6 @@ export function Header() {
                 <path d="M4 21a8 8 0 0 1 16 0" />
               </svg>
               Espace abonné
-              {connecte && <span className="size-1.5 rounded-full bg-brand" aria-label="(connecté)" />}
             </Link>
             <Link href="/espace-professionnel" className={boutonEspace}>
               <svg
