@@ -175,3 +175,32 @@ export async function envoyerDemandePro(_etat: EtatDemandePro, formData: FormDat
   console.info("[pro] demande reçue", { ...valeurs, demande: `${valeurs.demande.slice(0, 80)}…` });
   return { statut: "succes", valeurs };
 }
+
+// --- Espace professionnel : fiche du cabinet ---------------------------------------------------
+
+export type EtatCabinet = {
+  statut: "idle" | "succes" | "erreur";
+  erreurs?: Partial<Record<"nom" | "email" | "telephone" | "siteWeb" | "description" | "avocats", string>>;
+};
+
+const TELEPHONE_VALIDE = /^(?:\+33\s?|0)[1-9](?:[\s.-]?\d{2}){4}$/;
+
+/** Enregistre la fiche du cabinet. TODO : envoyer à l'API du back office. */
+export async function enregistrerCabinet(_etat: EtatCabinet, formData: FormData): Promise<EtatCabinet> {
+  const texte = (cle: string) => String(formData.get(cle) ?? "").trim();
+  const erreurs: EtatCabinet["erreurs"] = {};
+
+  if (!texte("nom")) erreurs.nom = "Indiquez le nom du cabinet.";
+  if (!EMAIL_VALIDE.test(texte("email"))) erreurs.email = "Adresse e-mail invalide (ex. contact@cabinet.fr).";
+  if (!TELEPHONE_VALIDE.test(texte("telephone"))) erreurs.telephone = "Numéro invalide (ex. 01 23 45 67 89).";
+  if (texte("siteWeb") && !/^https?:\/\/\S+\.\S+/.test(texte("siteWeb")))
+    erreurs.siteWeb = "Adresse du site invalide (ex. https://www.cabinet.fr).";
+  if (texte("description").length > 800) erreurs.description = "800 caractères au maximum.";
+
+  const noms = formData.getAll("avocat-nom").map((v) => String(v).trim());
+  if (!noms.some(Boolean)) erreurs.avocats = "Ajoutez au moins un avocat.";
+
+  if (Object.keys(erreurs).length) return { statut: "erreur", erreurs };
+  console.info("[cabinet] fiche enregistrée", Object.fromEntries(formData));
+  return { statut: "succes" };
+}

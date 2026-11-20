@@ -6,9 +6,6 @@ export const site = {
   url: "https://www.vench.fr",
 };
 
-/** Back office des avocats (projet vench-newback). À renseigner par environnement. */
-export const urlEspaceAvocats = process.env.NEXT_PUBLIC_URL_ESPACE_AVOCATS ?? "http://localhost:3001";
-
 /** Chiffres clés affichés dans le menu et le bandeau d'accueil (à brancher sur l'API). */
 export const chiffresCles = {
   ventesAVenir: 545,

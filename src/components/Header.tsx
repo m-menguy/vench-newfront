@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import { chiffresCles, navigation, urlEspaceAvocats } from "@/lib/site";
+import { chiffresCles, navigation } from "@/lib/site";
 
 // Témoin de connexion lisible côté client (cf. COOKIE_CONNECTE dans lib/session.ts)
 const estConnecte = () => /(?:^|; )vench_connecte=/.test(document.cookie);
@@ -164,7 +164,7 @@ export function Header() {
               Espace abonné
               {connecte && <span className="size-1.5 rounded-full bg-brand" aria-label="(connecté)" />}
             </Link>
-            <a href={`${urlEspaceAvocats}/connexion`} className={boutonEspace}>
+            <Link href="/espace-professionnel" className={boutonEspace}>
               <svg
                 viewBox="0 0 24 24"
                 className="size-4 text-brand"
@@ -176,7 +176,7 @@ export function Header() {
                 <path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0zM8 21h8" />
               </svg>
               Espace professionnel
-            </a>
+            </Link>
             <Link
               href="/abonnement"
               className="rounded-md bg-brand px-4 py-2 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-brand-dark"
@@ -243,12 +243,13 @@ export function Header() {
               >
                 Espace abonné
               </Link>
-              <a
-                href={`${urlEspaceAvocats}/connexion`}
+              <Link
+                href="/espace-professionnel"
+                onClick={() => setOuvert(false)}
                 className="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-surface"
               >
                 Espace professionnel
-              </a>
+              </Link>
               <Link
                 href="/abonnement"
                 onClick={() => setOuvert(false)}

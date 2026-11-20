@@ -19,7 +19,7 @@ const robotsIA = [
 ];
 
 export default function robots(): MetadataRoute.Robots {
-  const interdits = ["/mon-compte", "/api/"];
+  const interdits = ["/mon-compte", "/espace-professionnel", "/api/"];
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow: interdits },
