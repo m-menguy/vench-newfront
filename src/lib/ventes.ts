@@ -1,9 +1,8 @@
 import { cacheLife } from "next/cache";
 
-import { articles } from "@/data/articles";
 import { departements, tribunaux } from "@/data/referentiel";
 import { ventes } from "@/data/ventes";
-import type { Article, StatutResultat, TypeVente, Vente } from "@/lib/types";
+import type { StatutResultat, TypeVente, Vente } from "@/lib/types";
 
 // Couche d'accès aux données : seul endroit à modifier pour brancher l'API.
 
@@ -190,20 +189,8 @@ export async function getAllVenteSlugs(): Promise<string[]> {
   return ventes.map((v) => v.slug);
 }
 
-/** Articles du plus récent au plus ancien, filtrables par catégorie. */
-export async function getArticles({ categorie, limite }: { categorie?: string; limite?: number } = {}) {
-  const liste = categorie ? articles.filter((a) => a.categorie === categorie) : articles;
-  return limite ? liste.slice(0, limite) : liste;
-}
-
-export async function getArticle(slug: string) {
-  return articles.find((a) => a.slug === slug);
-}
-
-/** Articles de la même catégorie (hors article courant). */
-export async function getArticlesLies(article: Article, limite = 3) {
-  return articles.filter((a) => a.slug !== article.slug && a.categorie === article.categorie).slice(0, limite);
-}
+// Blog : voir src/lib/blog.ts (CMS du back office)
+export { getArticle, getArticles, getArticlesLies, getCategoriesArticles } from "@/lib/blog";
 
 export function getTribunal(code: string) {
   return tribunaux.find((t) => t.code === code);

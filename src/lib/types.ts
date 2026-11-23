@@ -62,21 +62,47 @@ export type Vente = {
   reserveeAbonnes?: boolean;
 };
 
-export type CategorieArticle =
-  "Guide des ventes aux enchères immobilières" | "Actualités" | "Zoom sur les enchères régionales";
+/** Catégorie du blog (gérée dans le CMS du back office) */
+export type CategorieArticle = {
+  slug: string;
+  libelle: string;
+  /** Libellé des étiquettes (cartes d'articles) */
+  libelleCourt: string;
+  description: string;
+  /** Nombre d'articles publiés */
+  articles?: number;
+};
 
+/** Article du blog, au format de l'API du CMS (vench-newback) */
 export type Article = {
   slug: string;
   titre: string;
-  categorie: CategorieArticle;
-  /** Date ISO (AAAA-MM-JJ) */
+  /** Titre pour les moteurs de recherche */
+  titreSeo?: string;
+  /** Libellé complet de la catégorie */
+  categorie: string;
+  categorieSlug?: string;
+  categorieCourte: string;
+  /** Date de publication ISO (AAAA-MM-JJ) */
   date: string;
+  /** Date et heure de publication (heure de Paris, AAAA-MM-JJTHH:MM) */
+  datePublication?: string;
+  /** Dernière modification (ISO) */
+  dateModification?: string;
+  auteur?: string;
   /** Meta description */
   description: string;
   extrait: string;
   image?: string;
+  imageAlt?: string;
   /** URL sur l'ancien site, pour les redirections 301 */
-  ancienneUrl: string;
-  /** Corps de l'article (HTML nettoyé à l'import) */
+  ancienneUrl?: string;
+  misEnAvant?: boolean;
+  noindex?: boolean;
+  /** Temps de lecture estimé, en minutes */
+  tempsLecture?: number;
+  /** « brouillon » ou « programme » en mode aperçu */
+  etat?: "publie" | "programme" | "brouillon";
+  /** Corps de l'article (HTML) */
   contenuHtml: string;
 };

@@ -2,14 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { formatDate } from "@/lib/format";
-import type { Article, CategorieArticle } from "@/lib/types";
-
-/** Libellés courts des catégories, pour les étiquettes. */
-export const libelleCategorie: Record<CategorieArticle, string> = {
-  "Guide des ventes aux enchères immobilières": "Guide",
-  Actualités: "Actualités",
-  "Zoom sur les enchères régionales": "Zoom régional",
-};
+import type { Article } from "@/lib/types";
 
 export function ArticleCard({ article }: { article: Article }) {
   return (
@@ -30,7 +23,7 @@ export function ArticleCard({ article }: { article: Article }) {
           <Image src="/img/logo.svg" alt="" width={140} height={30} className="absolute inset-0 m-auto opacity-20" />
         )}
         <span className="absolute top-4 left-4 rounded-full bg-white/90 px-3 py-1 font-display text-xs font-semibold text-brand backdrop-blur">
-          {libelleCategorie[article.categorie]}
+          {article.categorieCourte}
         </span>
       </div>
 

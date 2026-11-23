@@ -39,12 +39,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...departements.map((d) => ({ url: urlAbsolue(`/departements/${d.slug}`), changeFrequency: "daily" as const, priority: 0.7 })),
     ...tribunaux.map((t) => ({ url: urlAbsolue(`/tribunaux/${t.slug}`), changeFrequency: "daily" as const, priority: 0.6 })),
     ...guide.pages.map((p) => ({ url: urlAbsolue(`/guide/${p.slug}`), changeFrequency: "monthly" as const, priority: 0.7 })),
-    ...articles.map((a) => ({
-      url: urlAbsolue(`/blog/${a.slug}`),
-      lastModified: a.date,
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
-      ...(a.image && { images: [urlAbsolue(a.image)] }),
-    })),
+    ...articles
+      .filter((a) => !a.noindex)
+      .map((a) => ({
+        url: urlAbsolue(`/blog/${a.slug}`),
+        lastModified: a.dateModification ?? a.date,
+        changeFrequency: "monthly" as const,
+        priority: 0.6,
+        ...(a.image && { images: [urlAbsolue(a.image)] }),
+      })),
   ];
 }

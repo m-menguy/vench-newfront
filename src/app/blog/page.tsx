@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { ArticleCard, libelleCategorie } from "@/components/ArticleCard";
+import { ArticleCard } from "@/components/ArticleCard";
+import { ArticleUne } from "@/components/ArticleUne";
 import { GrilleVentesSkeleton } from "@/components/GrilleVentes";
 import { PageHeading } from "@/components/PageHeading";
-import { categoriesArticles } from "@/data/articles";
 import { construireMetadata } from "@/lib/seo";
-import { getArticles } from "@/lib/ventes";
+import { getArticles, getCategoriesArticles } from "@/lib/ventes";
 
 export const metadata: Metadata = construireMetadata({
   titre: "Blog : actualités et conseils sur les ventes aux enchères immobilières",
@@ -29,14 +29,19 @@ export default function BlogPage({ searchParams }: PageProps<"/blog">) {
 
 async function ListeArticles({ searchParams }: Pick<PageProps<"/blog">, "searchParams">) {
   const brut = (await searchParams).categorie;
-  const categorie = categoriesArticles.find((c) => c === brut);
-  const articles = await getArticles({ categorie });
+  const categories = (await getCategoriesArticles()).filter((c) => c.articles !== 0);
+  // Les anciens liens utilisaient le libellé complet de la catégorie : les deux sont acceptés
+  const categorie = categories.find((c) => c.slug === brut || c.libelle === brut);
+  const articles = await getArticles({ categorie: categorie?.slug });
+  // Article à la une : le plus récent marqué « à la une » dans le back office (page non filtrée)
+  const une = categorie ? undefined : articles.find((a) => a.misEnAvant);
+  const suite = une ? articles.filter((a) => a !== une) : articles;
 
   const filtres = [{ label: "Tous", href: "/blog", actif: !categorie }].concat(
-    categoriesArticles.map((c) => ({
-      label: libelleCategorie[c],
-      href: `/blog?categorie=${encodeURIComponent(c)}`,
-      actif: c === categorie,
+    categories.map((c) => ({
+      label: c.libelleCourt,
+      href: `/blog?categorie=${encodeURIComponent(c.slug)}`,
+      actif: c.slug === categorie?.slug,
     })),
   );
 
@@ -59,8 +64,10 @@ async function ListeArticles({ searchParams }: Pick<PageProps<"/blog">, "searchP
       <p className="mb-6 text-sm text-muted">
         {articles.length} article{articles.length > 1 ? "s" : ""}
       </p>
+      {categorie?.description && <p className="mx-auto -mt-4 mb-10 max-w-2xl text-center text-muted">{categorie.description}</p>}
+      {une && <ArticleUne article={une} />}
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {articles.map((a) => (
+        {suite.map((a) => (
           <ArticleCard key={a.slug} article={a} />
         ))}
       </div>

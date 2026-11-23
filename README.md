@@ -31,6 +31,18 @@ src/
 public/img/                 Logos, pictos, photos de démo
 ```
 
+## Blog (CMS du back office)
+
+Les articles sont rédigés dans le back office (`vench-newback`, menu Blog) et lus via son API (`src/lib/blog.ts`,
+cache `"use cache"` avec le tag `blog`, 1 h). Le back office vide ce cache à chaque publication (`/api/revalidation`)
+et ouvre les aperçus en mode brouillon (`/api/apercu`). Les images de la médiathèque sont servies sous `/medias/`
+(réécriture vers le back office). Si le CMS est injoignable, le site affiche les articles importés (`src/data/articles.json`).
+
+| Variable | Rôle |
+| --- | --- |
+| `CMS_URL` | Adresse du back office (`http://localhost:3001` en développement) — obligatoire en production |
+| `CMS_SECRET` | Même valeur que dans le back office (`vench-cms-dev` en développement) |
+
 ## Charte
 
 Couleurs et police déclarées dans `src/app/globals.css` (`brand` #ef7d00, `ink` #222, Work Sans),
