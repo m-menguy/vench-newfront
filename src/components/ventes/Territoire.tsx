@@ -43,7 +43,7 @@ export function EnTete({ zone }: { zone?: Zone }) {
         </ol>
       </nav>
 
-      <h1 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+      <h1 className="mt-3 font-serif text-3xl font-bold sm:text-4xl">
         Ventes aux enchères immobilières {zone ? zone.complement : "à venir"}
       </h1>
 
@@ -95,7 +95,7 @@ export function Alentours({ zone }: { zone: Zone }) {
       className="mt-14 grid gap-10 border-t border-line/70 pt-10 md:grid-cols-3"
     >
       <div>
-        <h2 className="font-display text-lg font-bold">{zone.tribunaux.titre}</h2>
+        <h2 className="font-serif text-lg font-bold">{zone.tribunaux.titre}</h2>
         {zone.tribunaux.liste.length > 0 ? (
           <ul className="mt-3 divide-y divide-line/60">
             {zone.tribunaux.liste.map((c) => (
@@ -115,7 +115,7 @@ export function Alentours({ zone }: { zone: Zone }) {
 
       {zone.colonnes.map((col) => (
         <div key={col.titre}>
-          <h2 className="font-display text-lg font-bold">{col.titre}</h2>
+          <h2 className="font-serif text-lg font-bold">{col.titre}</h2>
           {col.liste.length === 0 ? (
             <p className="mt-3 text-sm text-muted">Aucune vente à venir pour le moment.</p>
           ) : col.pastilles ? (

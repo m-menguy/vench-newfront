@@ -187,7 +187,7 @@ function PanneauSouscription({
             <span className="mx-auto flex size-10 items-center justify-center rounded-full bg-brand-soft text-brand">
               <Icone d={coche} className="size-5" />
             </span>
-            <p className="mt-3 font-display text-lg font-bold">La vente est débloquée</p>
+            <p className="mt-3 font-serif text-lg font-bold">La vente est débloquée</p>
             <p className="mt-1 text-sm text-ink/70">
               Votre reçu et le récapitulatif de votre formule partent par e-mail.
             </p>

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Charte Vench : orange #ef7d00, texte #222, police Libre Franklin */
+/* Charte Vench : orange #ef7d00, texte #222, titres en Source Serif 4, texte et interface en Inter */
 @theme inline {
   --color-brand: #ef7d00;
   --color-brand-light: #fc9425;
@@ -10,16 +10,15 @@
   --color-muted: #777777;
   --color-line: #dddddd;
   --color-surface: #f5f5f5;
-  /* Une seule famille pour tout le site ; font-display reste l'alias des titres, menu, boutons et champs */
-  --font-sans: var(--font-libre-franklin), "Helvetica Neue", Arial, sans-serif;
-  --font-display: var(--font-libre-franklin), "Helvetica Neue", Arial, sans-serif;
+  /* font-serif : titres ; font-sans / font-display : texte, menu, boutons, champs, chiffres */
+  --font-sans: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, "Times New Roman", serif;
 }
 
 body {
   background: #ffffff;
   color: var(--color-ink);
-  /* Libre Franklin a des espaces étroites : on aère légèrement */
-  word-spacing: 0.06em;
 }
 
 @layer base {
@@ -28,7 +27,9 @@ body {
   h3,
   h4,
   h5,
-  h6,
+  h6 {
+    font-family: var(--font-serif);
+  }
   nav,
   button,
   input,

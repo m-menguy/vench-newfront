@@ -54,7 +54,7 @@ export default function AbonnementPage() {
               <li className="text-ink before:mr-1 before:text-muted before:content-['›']">S&apos;abonner</li>
             </ol>
           </nav>
-          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">S&apos;abonner à Vench</h1>
+          <h1 className="mt-3 font-serif text-3xl font-bold sm:text-4xl">S&apos;abonner à Vench</h1>
           <p className="mt-2 max-w-2xl text-muted">
             Des formules sans engagement pour suivre les ventes, et des services pour les professionnels.
           </p>

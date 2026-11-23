@@ -33,7 +33,7 @@ async function Contenu({ id: idPromise }: { id: Promise<string> }) {
         Retour à mes annonces
       </LienRetour>
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">
+        <h1 className="text-3xl font-bold">
           Saisir le résultat de la vente
         </h1>
         <p className="mt-1 text-sm text-muted">

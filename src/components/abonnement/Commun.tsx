@@ -10,7 +10,7 @@ export const titreSection = "text-2xl font-bold";
 export function EnTeteOnglet({ titre, children }: { titre: string; children: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-2xl text-center">
-      <h2 className="text-3xl font-bold tracking-tight">{titre}</h2>
+      <h2 className="text-3xl font-bold">{titre}</h2>
       <p className="mt-3 text-muted">{children}</p>
     </div>
   );

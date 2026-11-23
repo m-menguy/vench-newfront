@@ -138,7 +138,7 @@ async function Resultats({
 
           <div className="mt-10 flex flex-col gap-5 rounded-2xl bg-brand-soft px-6 py-7 sm:px-8 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl">
-              <p className="font-display text-xl leading-tight font-bold">
+              <p className="font-serif text-xl leading-tight font-bold">
                 Adresse, documents et avocat : sur chaque fiche, pour les
                 abonnés
               </p>

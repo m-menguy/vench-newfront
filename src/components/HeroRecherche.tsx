@@ -19,7 +19,7 @@ export function HeroRecherche() {
   return (
     <section className="border-b border-line/70 bg-[#faf8f6]">
       <div className="container-site pt-12 pb-12 lg:pt-16 lg:pb-14">
-        <h1 className="max-w-[50rem] font-display text-[2rem] leading-[1.15] font-bold tracking-tight text-ink sm:text-4xl lg:text-[2.9rem]">
+        <h1 className="max-w-[50rem] font-serif text-[2rem] leading-[1.15] font-bold text-ink sm:text-4xl lg:text-[2.9rem]">
           La plateforme qui publie le plus de ventes aux enchères immobilières judiciaires en France, et leurs résultats.
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">

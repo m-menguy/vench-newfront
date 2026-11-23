@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useDeferredValue, useState } from "react";
+import { useCallback, useDeferredValue, useRef, useState } from "react";
 
 import { CarteFrance, teinte, teinteRegion } from "@/components/CarteFrance";
 import { departements, departementsParRegion } from "@/data/referentiel";
@@ -44,6 +44,7 @@ export function DepartementsParRegion({ ventesParDepartement, resultatsParDepart
   const [recherche, setRecherche] = useState("");
   const [survole, setSurvole] = useState<string>();
   const q = normaliser(useDeferredValue(recherche));
+  const panneau = useRef<HTMLDivElement>(null);
 
   const choisirDepartement = useCallback((code: string | null) => {
     setCodeZoome(code);
@@ -52,6 +53,17 @@ export function DepartementsParRegion({ ventesParDepartement, resultatsParDepart
     if (r) {
       setRegion(r);
       setRecherche("");
+    }
+    // Sur mobile, la fiche s'affiche sous la carte : on l'amène à l'écran (après le début du zoom)
+    if (code && window.matchMedia("(max-width: 1023px)").matches) {
+      setTimeout(() => {
+        const el = panneau.current;
+        if (!el) return;
+        const haut = el.getBoundingClientRect().top;
+        if (haut > 80 && haut < window.innerHeight * 0.5) return;
+        const doux = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        el.scrollIntoView({ behavior: doux ? "smooth" : "auto", block: "start" });
+      }, 350);
     }
   }, []);
 
@@ -71,13 +83,13 @@ export function DepartementsParRegion({ ventesParDepartement, resultatsParDepart
           </p>
           <h2 className="section-title">Ventes par département</h2>
           <p className="mt-3 text-muted">
-            Cliquez sur un département pour voir ses ventes à venir et les résultats des ventes passées.
+            Choisissez un département sur la carte ou dans la liste pour voir ses ventes à venir et les résultats des ventes passées.
           </p>
         </div>
 
-        <div className="reveal grid items-center gap-10 rounded-3xl border border-line/70 bg-white p-6 shadow-[0_8px_24px_-16px_rgb(0_0_0/0.2)] sm:p-8 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-12">
+        <div className="reveal grid items-center gap-8 rounded-3xl border border-line/70 bg-white p-4 shadow-[0_8px_24px_-16px_rgb(0_0_0/0.2)] sm:gap-10 sm:p-8 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-12">
           {/* Carte */}
-          <div className="mx-auto w-full max-w-[420px]">
+          <div className="-mx-2 w-[calc(100%+1rem)] sm:mx-auto sm:w-full sm:max-w-[420px]">
             <CarteFrance
               ventesParDepartement={ventesParDepartement}
               codesActifs={q ? liste.map((d) => d.code) : groupe.departements.map((d) => d.code)}
@@ -108,7 +120,7 @@ export function DepartementsParRegion({ ventesParDepartement, resultatsParDepart
           </div>
 
           {/* Panneau : fiche du département sélectionné, ou région / recherche */}
-          <div className="min-w-0 self-stretch lg:py-2">
+          <div ref={panneau} className="min-w-0 scroll-mt-20 self-stretch lg:py-2">
             {codeZoome ? (
               <FicheDepartement
                 code={codeZoome}
@@ -148,7 +160,7 @@ export function DepartementsParRegion({ ventesParDepartement, resultatsParDepart
                           type="button"
                           onClick={() => setRegion(g.region)}
                           aria-pressed={g.region === region}
-                          className={`rounded-full px-3 py-1.5 font-display text-xs font-semibold transition-colors ${
+                          className={`rounded-full px-3 py-2 font-display text-xs font-semibold sm:py-1.5 transition-colors ${
                             g.region === region
                               ? "bg-brand text-white"
                               : "bg-surface text-ink hover:bg-brand-soft hover:text-brand"
@@ -177,7 +189,7 @@ export function DepartementsParRegion({ ventesParDepartement, resultatsParDepart
                   {liste.length === 0 ? (
                     <p className="text-sm text-muted">Aucun département ne correspond.</p>
                   ) : (
-                    <ul className="-mx-2 grid max-h-64 gap-x-4 overflow-y-auto sm:grid-cols-2">
+                    <ul className="-mx-2 grid max-h-80 gap-x-4 overflow-y-auto sm:max-h-64 sm:grid-cols-2">
                       {liste.map((d) => {
                         const n = ventesParDepartement[d.code] ?? 0;
                         return (
@@ -189,7 +201,7 @@ export function DepartementsParRegion({ ventesParDepartement, resultatsParDepart
                               onPointerLeave={() => setSurvole(undefined)}
                               onFocus={() => setSurvole(d.code)}
                               onBlur={() => setSurvole(undefined)}
-                              className="group flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm transition-colors hover:bg-brand-soft"
+                              className="group flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-sm transition-colors hover:bg-brand-soft sm:py-1.5"
                             >
                               <span className="w-9 shrink-0 rounded-md bg-surface py-0.5 text-center font-display text-xs font-semibold text-muted transition-colors group-hover:bg-brand group-hover:text-white">
                                 {d.code}
@@ -243,23 +255,24 @@ function FicheDepartement({
 
       <div className="flex items-center gap-3">
         <span className="rounded-lg bg-brand px-2.5 py-1.5 font-display text-sm font-bold text-white">{dep.code}</span>
-        <h3 className="font-display text-2xl font-bold">{dep.nom}</h3>
+        <h3 className="font-serif text-2xl font-bold">{dep.nom}</h3>
       </div>
 
-      <dl className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+      <dl className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
         {[
           { label: "À venir", valeur: String(aVenir) },
           { label: "Adjugées", valeur: String(resultats.length) },
           { label: "Prix moyen adjugé", valeur: prixMoyen ? formatPrix(prixMoyen) : "—" },
         ].map((s) => (
-          <div key={s.label} className="rounded-xl bg-surface px-3 py-3">
+          // Sur mobile, le prix moyen prend toute la largeur pour ne pas être tronqué
+          <div key={s.label} className="rounded-xl bg-surface px-3 py-3 last:col-span-2 sm:last:col-span-1">
             <dt className="text-xs text-muted">{s.label}</dt>
             <dd className="mt-1 truncate font-display text-lg font-bold">{s.valeur}</dd>
           </div>
         ))}
       </dl>
 
-      <h4 className="mt-6 mb-2 text-sm font-semibold">Derniers résultats</h4>
+      <h4 className="mt-6 mb-2 text-sm font-bold">Derniers résultats</h4>
       {resultats.length === 0 ? (
         <p className="rounded-xl border border-dashed border-line px-4 py-5 text-center text-sm text-muted">
           Aucun résultat de vente enregistré pour ce département.

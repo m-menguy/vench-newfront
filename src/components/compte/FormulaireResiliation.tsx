@@ -16,7 +16,7 @@ export function FormulaireResiliation() {
   if (etat.statut === "succes") {
     return (
       <div role="status">
-        <p className="font-display text-lg font-bold">Demande de résiliation enregistrée</p>
+        <p className="font-serif text-lg font-bold">Demande de résiliation enregistrée</p>
         <p className="mt-2 text-sm text-ink/80">
           Si un abonnement est rattaché à <span className="font-semibold text-ink">{valeurs?.email}</span>, vous recevez
           dans quelques minutes un e-mail qui confirme la résiliation et indique sa date de fin.

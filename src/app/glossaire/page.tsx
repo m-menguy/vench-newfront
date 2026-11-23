@@ -68,13 +68,13 @@ export default function GlossairePage() {
       <div className="container-site max-w-4xl py-12">
         {[...parLettre].map(([lettre, termes]) => (
           <section key={lettre} id={`lettre-${lettre}`} className="mb-12 scroll-mt-44">
-            <h2 className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-brand font-display text-2xl font-bold text-white">
+            <h2 className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-brand font-serif text-2xl font-bold text-white">
               {lettre}
             </h2>
             <dl className="divide-y divide-line/70">
               {termes.map((t) => (
                 <div key={t.slug} id={t.slug} className="scroll-mt-44 py-5">
-                  <dt className="font-display text-lg font-bold">{t.terme}</dt>
+                  <dt className="font-serif text-lg font-bold">{t.terme}</dt>
                   <dd className="prose-article mt-2 text-[15px]" dangerouslySetInnerHTML={{ __html: t.definitionHtml }} />
                 </div>
               ))}

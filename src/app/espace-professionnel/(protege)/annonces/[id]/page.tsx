@@ -137,7 +137,7 @@ async function Contenu({ id: idPromise }: { id: Promise<string> }) {
           </Badge>
           Publiée par votre cabinet le {date(a.publieeLe)} · Réf. {a.reference}
         </p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight">
+        <h1 className="mt-2 text-3xl font-bold">
           {a.titreLong}
         </h1>
         <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">

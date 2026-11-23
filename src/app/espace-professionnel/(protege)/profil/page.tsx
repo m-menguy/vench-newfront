@@ -12,7 +12,7 @@ export default async function ProfilPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Profil du cabinet</h1>
+        <h1 className="text-3xl font-bold">Profil du cabinet</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted">
           Ces informations accompagnent chacune de vos annonces. Choisissez
           celles que les visiteurs peuvent voir : l&apos;aperçu à droite se met

@@ -58,7 +58,7 @@ export default function ResultatsPage({
             </li>
           </ol>
         </nav>
-        <h1 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+        <h1 className="mt-3 font-serif text-3xl font-bold sm:text-4xl">
           Résultats des ventes aux enchères immobilières
         </h1>
         <p className="mt-2 max-w-3xl text-muted">

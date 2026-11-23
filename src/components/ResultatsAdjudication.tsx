@@ -36,7 +36,7 @@ export function ResultatsAdjudication({ exemple }: { exemple?: Vente }) {
             <article className="group relative mx-auto w-full max-w-72 overflow-hidden rounded-xl border border-line/80 bg-white transition-shadow hover:shadow-[0_14px_30px_-18px_rgb(15_23_42/0.3)] lg:max-w-none">
               <VisuelVente vente={exemple} statut={`Adjugée ${formatPrix(exemple.prixAdjudication)}`} ton="vert" />
               <div className="p-4">
-                <h3 className="line-clamp-2 text-[15px] leading-snug font-semibold">
+                <h3 className="line-clamp-2 text-[15px] leading-snug font-bold">
                   <Link
                     href={`/ventes/${exemple.slug}`}
                     className="after:absolute after:inset-0 group-hover:text-brand"
@@ -58,7 +58,7 @@ export function ResultatsAdjudication({ exemple }: { exemple?: Vente }) {
 
         <div className="mx-auto mt-14 flex max-w-5xl flex-col gap-6 rounded-2xl bg-brand-soft px-6 py-8 sm:px-8 md:flex-row md:items-center md:justify-between">
           <div className="max-w-xl">
-            <p className="font-display text-2xl leading-tight font-bold">
+            <p className="font-serif text-2xl leading-tight font-bold">
               Les ventes de votre département dès {formatEuros(prixDAppel)} par mois
             </p>
             <p className="mt-2 text-sm text-muted">

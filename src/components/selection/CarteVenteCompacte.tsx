@@ -47,7 +47,7 @@ export function CarteVenteCompacte({
             Mise en avant
           </span>
         )}
-        <h3 className="line-clamp-2 text-[15px] leading-snug font-semibold">
+        <h3 className="line-clamp-2 text-[15px] leading-snug font-bold">
           {/* Lien étiré : toute la carte est cliquable */}
           <Link href={`/ventes/${vente.slug}`} className="after:absolute after:inset-0 group-hover:text-brand">
             {titre}

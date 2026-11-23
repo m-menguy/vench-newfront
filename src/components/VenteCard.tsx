@@ -101,7 +101,7 @@ export function VenteCard({ vente }: { vente: Vente }) {
           {formatPrix(adjugee ? vente.prixAdjudication! : vente.miseAPrix)}
         </p>
 
-        <h3 className="mt-3 line-clamp-2 leading-snug font-semibold">
+        <h3 className="mt-3 line-clamp-2 leading-snug font-bold">
           {/* Lien étiré : toute la carte est cliquable */}
           <Link href={`/ventes/${vente.slug}`} className="after:absolute after:inset-0 group-hover:text-brand">
             {titreLisible(vente.titre)}

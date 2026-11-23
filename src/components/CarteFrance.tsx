@@ -128,6 +128,8 @@ export function CarteFrance({
           else zoomer(code);
         }}
         onPointerMove={(e) => {
+          // Au doigt, pas d'info-bulle : elle resterait affichée sous le doigt et masquerait le zoom
+          if (e.pointerType === "touch") return;
           const r = conteneur.current!.getBoundingClientRect();
           setSurvol({ code, x: e.clientX - r.left, y: e.clientY - r.top });
         }}

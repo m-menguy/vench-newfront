@@ -135,7 +135,7 @@ export default async function GuidePage() {
             <li className="text-ink before:mr-1 before:text-muted before:content-['›']">Comprendre les enchères</li>
           </ol>
         </nav>
-        <h1 className="mt-3 max-w-3xl font-display text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
+        <h1 className="mt-3 max-w-3xl font-serif text-3xl leading-tight font-bold sm:text-4xl">
           Comprendre les ventes aux enchères immobilières judiciaires
         </h1>
         <p className="mt-3 max-w-3xl text-muted">

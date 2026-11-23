@@ -34,7 +34,7 @@ export default function FaqPage() {
 
       <div className="container-site max-w-4xl py-12">
         <section aria-labelledby="videos" className="mb-14">
-          <h2 id="videos" className="mb-6 font-display text-2xl font-bold">
+          <h2 id="videos" className="mb-6 font-serif text-2xl font-bold">
             En vidéo
           </h2>
           <div className="grid gap-6 md:grid-cols-2">
@@ -51,7 +51,7 @@ export default function FaqPage() {
                   />
                 </div>
                 <div className="p-5">
-                  <h3 className="font-display text-lg leading-snug font-bold">{v.titre}</h3>
+                  <h3 className="font-serif text-lg leading-snug font-bold">{v.titre}</h3>
                   <div
                     className="prose-article mt-3 text-sm! [&_li]:text-sm [&_p]:text-sm"
                     dangerouslySetInnerHTML={{ __html: v.texteHtml }}
@@ -63,14 +63,14 @@ export default function FaqPage() {
         </section>
 
         <section aria-labelledby="questions">
-          <h2 id="questions" className="mb-6 font-display text-2xl font-bold">
+          <h2 id="questions" className="mb-6 font-serif text-2xl font-bold">
             Questions fréquentes
           </h2>
           <div className="divide-y divide-line rounded-2xl border border-line/70 bg-white">
             {faq.questions.map((q) => (
               <details key={q.question} className="group p-5 sm:px-6">
                 <summary className="flex cursor-pointer list-none items-start justify-between gap-4 font-display font-semibold">
-                  <h3 className="text-base">{q.question}</h3>
+                  <h3 className="text-base font-bold">{q.question}</h3>
                   <span
                     aria-hidden
                     className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand transition-transform group-open:rotate-45"

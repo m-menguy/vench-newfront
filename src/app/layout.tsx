@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Libre_Franklin } from "next/font/google";
+import { Inter, Source_Serif_4 } from "next/font/google";
 
 import { CookieBanner } from "@/components/CookieBanner";
 import { Footer } from "@/components/Footer";
@@ -9,10 +9,15 @@ import { organisation, siteWeb } from "@/lib/seo";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-const libreFranklin = Libre_Franklin({
-  variable: "--font-libre-franklin",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+});
+
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
+  subsets: ["latin"],
+  axes: ["opsz"],
 });
 
 export const metadata: Metadata = {
@@ -46,7 +51,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${libreFranklin.variable} h-full antialiased`}>
+    <html lang="fr" className={`${inter.variable} ${sourceSerif.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <JsonLd donnees={{ "@context": "https://schema.org", "@graph": [organisation, siteWeb] }} />
         <a

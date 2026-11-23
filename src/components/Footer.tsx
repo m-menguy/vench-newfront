@@ -44,7 +44,7 @@ export function Footer() {
       </div>
 
       <div className="container-site">
-        <div className="flex flex-col items-center gap-4 border-t border-white/15 py-6 text-xs sm:flex-row sm:gap-6">
+        <div className="flex flex-col items-center gap-4 border-t border-white/15 py-6 text-xs sm:flex-row sm:justify-center sm:gap-6">
           <p>© 2026 Vench</p>
           <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2">
             {footerLinks.legal.map((l) => (

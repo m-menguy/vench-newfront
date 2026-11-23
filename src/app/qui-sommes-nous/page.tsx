@@ -46,7 +46,7 @@ export default function QuiSommesNousPage() {
           <div className="grid gap-10 lg:grid-cols-[1fr_17rem] lg:gap-16">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold text-brand-dark">Qui sommes-nous</p>
-              <h1 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+              <h1 className="mt-3 font-serif text-3xl font-bold sm:text-4xl">
                 Rendre les ventes judiciaires lisibles par tous
               </h1>
               <div className="mt-5 space-y-4 text-[0.95rem] leading-relaxed text-ink/80">
@@ -62,7 +62,7 @@ export default function QuiSommesNousPage() {
                 </p>
               </div>
 
-              <h2 className="mt-8 font-display text-lg font-bold">Anciennement VLimmo</h2>
+              <h2 className="mt-8 font-serif text-lg font-bold">Anciennement VLimmo</h2>
               <p className="mt-2 text-[0.95rem] leading-relaxed text-ink/80">
                 Anciennement VLimmo, Vench se renouvelle pour offrir à ses utilisateurs une utilisation optimale. Nous
                 sommes convaincus que notre engagement envers la qualité, la transparence et la simplicité contribue à
@@ -124,7 +124,7 @@ export default function QuiSommesNousPage() {
       <section aria-labelledby="contact-titre" className="bg-[#faf8f6]">
         <div className="container-site grid max-w-5xl gap-10 py-14 md:grid-cols-[15rem_1fr] md:gap-12">
           <div>
-            <h2 id="contact-titre" className="font-display text-2xl font-bold tracking-tight">
+            <h2 id="contact-titre" className="font-serif text-2xl font-bold">
               Nous contacter
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-brand-dark">

@@ -49,7 +49,7 @@ export default function CalendrierPage({ searchParams }: PageProps<"/calendrier"
             <li className="text-ink before:mr-1 before:text-muted before:content-['›']">Calendrier des audiences</li>
           </ol>
         </nav>
-        <h1 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl">Calendrier des audiences</h1>
+        <h1 className="mt-3 font-serif text-3xl font-bold sm:text-4xl">Calendrier des audiences</h1>
         <p className="mt-2 max-w-3xl text-muted">
           Choisissez un tribunal ou un département : les jours où il y a des ventes passent en orange. Cliquez sur un
           jour pour voir les ventes de l&apos;audience.
