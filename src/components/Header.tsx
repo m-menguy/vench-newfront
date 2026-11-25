@@ -5,13 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { chiffresCles, navigation } from "@/lib/site";
+import { navigation } from "@/lib/site";
 
 const boutonEspace =
   "inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-2 text-sm font-semibold whitespace-nowrap text-ink transition-colors hover:border-brand hover:text-brand aria-[current=page]:border-brand";
 
 const lien = "text-ink/80 transition-colors hover:text-ink";
-const nombre = new Intl.NumberFormat("fr-FR");
 
 function Icone({ nom, className = "size-4" }: { nom: "recherche" | "calendrier"; className?: string }) {
   return (
@@ -95,9 +94,6 @@ function MenuVentes({ actif }: { actif: boolean }) {
               </li>
             ))}
           </ul>
-          <p className="mx-3 mt-1 border-t border-line/70 pt-3 pb-1.5 text-xs text-muted">
-            {nombre.format(chiffresCles.ventesAVenir)} ventes à venir, mises à jour chaque jour
-          </p>
         </div>
       </div>
     </li>

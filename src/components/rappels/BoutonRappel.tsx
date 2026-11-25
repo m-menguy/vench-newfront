@@ -53,7 +53,6 @@ export function BoutonsRappel({
           </Link>
         )}
       </div>
-      <p className="mt-2 text-xs text-muted">Un rappel 7 jours avant et la veille, dans votre espace abonné.</p>
     </div>
   );
 }

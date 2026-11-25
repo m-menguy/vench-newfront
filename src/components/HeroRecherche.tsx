@@ -1,9 +1,6 @@
-import Link from "next/link";
-
 import { FormulaireRecherche } from "@/components/filtres/FormulaireRecherche";
 import { typesDeBien } from "@/data/referentiel";
 import { formatPrix } from "@/lib/format";
-import { formatEuros, prixDAppel } from "@/lib/offres";
 import { chiffresCles } from "@/lib/site";
 
 const nombre = new Intl.NumberFormat("fr-FR");
@@ -76,15 +73,6 @@ export function HeroRecherche() {
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-sm text-muted">
-          Les ventes de votre département dès {formatEuros(prixDAppel)} par mois ·{" "}
-          <Link
-            href="/abonnement"
-            className="font-semibold text-ink underline decoration-brand/50 underline-offset-4 transition-colors hover:text-brand"
-          >
-            Voir les formules
-          </Link>
-        </p>
       </div>
     </section>
   );

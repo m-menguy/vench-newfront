@@ -117,9 +117,6 @@ export function Particuliers() {
           Mensuel sans engagement : payé chaque mois, résiliable à tout moment en ligne, sans frais. Le Pass n&apos;est
           pas renouvelé. Prix TTC.
         </NoteOffres>
-        <p className="mt-1 text-center text-xs text-muted">
-          « Le plus choisi » : 66 % des nouveaux abonnements de janvier à septembre 2026 incluent les résultats.
-        </p>
       </div>
 
       {/* Vench Pro */}
@@ -164,7 +161,6 @@ export function Particuliers() {
             <Link href="/abonnement#professionnels" className="btn-primary mt-4 w-full">
               Rejoindre la bêta
             </Link>
-            <p className="mt-2 text-center text-[11px] text-white/50">30 places pendant la bêta.</p>
           </div>
         </div>
       </section>

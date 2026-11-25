@@ -102,7 +102,7 @@ function Connexion({ suite }: { suite?: string }) {
 async function TableauDeBord({ utilisateur: u }: { utilisateur: Utilisateur }) {
   const a = u.abonnement;
   const aVenir = await getVentesAVenir();
-  const cartes = aVenir.map((v) => ({ id: v.id, carte: <CarteVenteCompacte vente={v} abonne={Boolean(a)} /> }));
+  const cartes = aVenir.map((v) => ({ id: v.id, carte: <CarteVenteCompacte vente={v} /> }));
   // Visites et audiences à venir : la pop-up retient celles des ventes suivies, à J-7 et J-1
   const echeances: Echeance[] = aVenir.flatMap((v) => {
     const commun = { venteId: v.id, titre: titreLisible(v.titre), ville: v.ville, slug: v.slug };

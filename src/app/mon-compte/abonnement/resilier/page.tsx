@@ -140,20 +140,6 @@ async function Contenu() {
         </div>
       </form>
 
-      <p className="mt-5 text-xs leading-relaxed text-muted">
-        Vous recevez aussitôt une confirmation par e-mail, avec la date de fin.
-        {a.alternative && (
-          <>
-            {" "}
-            Payer moins plutôt qu&apos;arrêter ? {a.alternative.libelle} coûte{" "}
-            {prixMois(a.alternative.prix)} par {auMois ? "mois" : "an"} :{" "}
-            <Link href="/abonnement" className="font-semibold text-ink underline decoration-brand underline-offset-2 hover:text-brand">
-              comparer les formules
-            </Link>
-            .
-          </>
-        )}
-      </p>
     </>
   );
 }

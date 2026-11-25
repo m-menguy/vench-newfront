@@ -21,7 +21,6 @@ export function FormulaireResiliation() {
           Si un abonnement est rattaché à <span className="font-semibold text-ink">{valeurs?.email}</span>, vous recevez
           dans quelques minutes un e-mail qui confirme la résiliation et indique sa date de fin.
         </p>
-        <p className="mt-3 text-xs text-muted">Rien reçu ? Vérifiez vos courriers indésirables, ou écrivez-nous depuis la page Contact.</p>
       </div>
     );
   }

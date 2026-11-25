@@ -12,36 +12,28 @@ export const cadenas = (
 /**
  * Texte flouté à la place d'une information réservée. Le contenu affiché est un leurre :
  * la vraie valeur n'est jamais envoyée au navigateur d'un visiteur non abonné.
+ * Cliquable vers la page des formules.
  */
 export function Floute({ leurre, className = "" }: { leurre: string; className?: string }) {
   return (
-    <>
-      <span aria-hidden className={`pointer-events-none blur-[5px] select-none ${className}`}>
+    <Link href="/abonnement" className="cursor-pointer">
+      <span aria-hidden className={`blur-[5px] select-none ${className}`}>
         {leurre}
       </span>
-      <span className="sr-only">Réservé aux abonnés</span>
-    </>
+      <span className="sr-only">Réservé aux abonnés, voir les formules</span>
+    </Link>
   );
 }
 
-/** « 🔒 Réservé aux abonnés · Voir les formules » */
-export function MentionReservee({ className = "", lien = true }: { className?: string; lien?: boolean }) {
+/** « 🔒 Réservé aux abonnés », cliquable vers la page des formules. */
+export function MentionReservee({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-flex flex-wrap items-center gap-x-1 text-xs text-muted ${className}`}>
+    <Link
+      href="/abonnement"
+      className={`inline-flex items-center gap-x-1 text-xs text-muted underline-offset-2 transition-colors hover:text-brand-dark hover:underline ${className}`}
+    >
       <Icone d={cadenas} className="size-3.5 text-brand-dark" />
       Réservé aux abonnés
-      {lien && (
-        <>
-          {" "}
-          ·{" "}
-          <Link
-            href="/abonnement"
-            className="font-medium text-brand-dark underline underline-offset-2 hover:text-brand"
-          >
-            Voir les formules
-          </Link>
-        </>
-      )}
-    </span>
+    </Link>
   );
 }

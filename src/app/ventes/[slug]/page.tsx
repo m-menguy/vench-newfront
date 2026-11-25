@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { JoursRestants } from "@/components/JoursRestants";
 import { JsonLd } from "@/components/JsonLd";
 import { titreComplet } from "@/components/VenteCard";
+import { CarteVenteMini } from "@/components/selection/CarteVenteMini";
 import { ActionsVente } from "@/components/vente/ActionsVente";
 import { CalculFrais } from "@/components/vente/CalculFrais";
 import { DebloquerVente } from "@/components/vente/DebloquerVente";
@@ -123,10 +124,11 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
   const vente = await getVente(await slug);
   if (!vente) notFound();
 
-  const [utilisateur, repere, duDepartement, centre, cabinet] = await Promise.all([
+  const [utilisateur, repere, duDepartement, duTribunal, centre, cabinet] = await Promise.all([
     utilisateurConnecte(),
     getRepereDePrix(vente),
     getVentesAVenir({ departement: vente.departementCode }),
+    getVentesAVenir({ tribunal: vente.tribunalCode }),
     coordonneesCommune(vente.ville, vente.codePostal),
     // TODO : fiche du cabinet rattaché à la vente (une seule fiche de démonstration en attendant l'API)
     getCabinet(),
@@ -136,11 +138,12 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
   const tribunal = getTribunal(vente.tribunalCode);
   const departement = getDepartement(vente.departementCode);
   const autresVentes = duDepartement.filter((v) => v.id !== vente.id);
+  const autresVentesTribunal = duTribunal.filter((v) => v.id !== vente.id);
+  const lienTribunal = tribunal ? `/tribunaux/${tribunal.slug}` : "/tribunaux";
 
   const adjugee = vente.prixAdjudication !== undefined;
   const nomTribunal = tribunal ? `Tribunal judiciaire de ${tribunal.nom}` : "Tribunal judiciaire";
   const lieu = `${vente.ville} (${vente.codePostal})`;
-  const lienTribunal = tribunal ? `/tribunaux/${tribunal.slug}` : "/tribunaux";
   const montantConsignation = consignation(vente.miseAPrix);
   const visite = vente.visites[0];
   const descriptionVisible = !vente.reserveeAbonnes || abonne;
@@ -329,7 +332,7 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
                     <Floute leurre={c.leurre} />
                   </dd>
                   <dd className="mt-1">
-                    <MentionReservee lien={false} />
+                    <MentionReservee />
                   </dd>
                 </>
               ) : (
@@ -358,7 +361,7 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
                 )
               ) : (
                 <p className="text-muted">
-                  Le descriptif de cette vente est réservé aux abonnés. <MentionReservee lien={false} />
+                  Le descriptif de cette vente est réservé aux abonnés. <MentionReservee />
                 </p>
               )}
               <dl className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
@@ -426,16 +429,6 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
                     suite={`/ventes/${vente.slug}`}
                   />
                 )}
-                {!abonne && (
-                  <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
-                    <Icone d={cadenas} className="size-3.5 text-brand-dark" />
-                    Commissaire de justice qui organise la visite et son téléphone : réservés aux abonnés.
-                  </p>
-                )}
-                <p className="mt-4 border-t border-line/70 pt-4 text-xs text-muted">
-                  Une seule visite est prévue, organisée par le commissaire de justice. Aucune autre visite n&apos;est
-                  possible : pour toute question, contactez l&apos;avocat poursuivant.
-                </p>
               </div>
             </Section>
 
@@ -527,7 +520,7 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
                           <Icone d={cadenas} className="size-3.5" />
                           Trouver un avocat pour enchérir
                         </span>
-                        <MentionReservee lien={false} className="justify-center" />
+                        <MentionReservee className="justify-center" />
                       </>
                     )}
                   </div>
@@ -602,31 +595,6 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
                     </div>
                   </>
                 )}
-
-                <p className="mt-5 max-w-2xl border-t border-line/70 pt-4 text-xs text-muted">
-                  L&apos;avocat poursuivant représente le créancier : il renseigne sur la vente mais ne peut pas enchérir
-                  pour vous. Pour enchérir, mandatez un avocat inscrit au barreau{" "}
-                  {tribunal ? `de ${tribunal.nom}` : "du tribunal"}.
-                </p>
-              </div>
-            </Section>
-
-            {/* Tribunal */}
-            <Section titre="Le tribunal">
-              <div className={carte}>
-                <p className="font-semibold">{nomTribunal}</p>
-                <p className="mt-2 text-sm text-muted">
-                  Audience le {formatDateLongue(vente.dateVente)} à {heure(vente.heureVente)}. Les audiences sont
-                  publiques. Le cahier des conditions de vente peut être consulté au greffe du juge de l&apos;exécution
-                  ou au cabinet de l&apos;avocat poursuivant.
-                </p>
-                <Link
-                  href={lienTribunal}
-                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-dark hover:text-brand"
-                >
-                  Les autres ventes de ce tribunal
-                  <Icone d={icones.fleche} />
-                </Link>
               </div>
             </Section>
 
@@ -639,6 +607,44 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
                 abonne={abonne}
               />
             </Section>
+
+            {/* Tribunal */}
+            <Section titre="Le tribunal">
+              <div className={carte}>
+                <p className="font-semibold">{nomTribunal}</p>
+                <p className="mt-2 text-sm text-muted">
+                  Audience le {formatDateLongue(vente.dateVente)} à {heure(vente.heureVente)}. Les audiences sont
+                  publiques. Le cahier des conditions de vente peut être consulté au greffe du juge de l&apos;exécution
+                  ou au cabinet de l&apos;avocat poursuivant.
+                </p>
+              </div>
+            </Section>
+
+            {/* Autres ventes du même tribunal */}
+            <section>
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h2 className="text-lg font-bold">Les autres ventes au {nomTribunal.replace(/^T/, "t")}</h2>
+                {autresVentesTribunal.length > 3 && (
+                  <Link href={lienTribunal} className="text-sm font-semibold text-brand-dark hover:text-brand">
+                    Les {autresVentesTribunal.length} ventes →
+                  </Link>
+                )}
+              </div>
+              {autresVentesTribunal.length > 0 ? (
+                /* Une seule ligne : défilement horizontal sur mobile, 3 colonnes au-delà */
+                <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0">
+                  {autresVentesTribunal.slice(0, 3).map((v) => (
+                    <li key={v.id} className="w-56 shrink-0 snap-start sm:w-auto">
+                      <CarteVenteMini vente={v} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="rounded-lg border border-dashed border-line bg-white px-4 py-5 text-center text-sm text-muted">
+                  Aucune autre vente à venir à ce tribunal pour le moment.
+                </p>
+              )}
+            </section>
           </div>
 
           {/* Colonne latérale */}
@@ -698,12 +704,9 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
                       </div>
                     ))}
                   </dl>
-                  <MentionReservee className="mt-2" lien={false} />
+                  <MentionReservee className="mt-2" />
                 </div>
               )}
-              <p className="mt-4 text-xs text-muted">
-                Les photos sont indicatives et non contractuelles. Seul le cahier des conditions de vente fait foi.
-              </p>
               <Link
                 href="/contact"
                 className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted underline hover:text-ink"

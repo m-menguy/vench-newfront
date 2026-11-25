@@ -65,12 +65,6 @@ export function CalculFrais({ miseAPrix }: { miseAPrix: number }) {
           <dd className="font-semibold whitespace-nowrap">{formatPrix(prix + frais.total)}</dd>
         </div>
       </dl>
-      <p className="mt-3 text-xs text-muted">
-        Estimation indicative, hors frais préalables de la procédure (annoncés à l&apos;audience) et honoraires de
-        votre avocat.
-        {marchand &&
-          " Taux réduit réservé au marchand de biens assujetti à la TVA qui s'engage à revendre sous 5 ans : à défaut, les droits de droit commun redeviennent dus."}
-      </p>
     </div>
   );
 }

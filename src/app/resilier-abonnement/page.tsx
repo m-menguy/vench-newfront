@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -30,12 +29,6 @@ export default function ResilierAbonnementPage() {
         <FormulaireResiliation />
       </div>
 
-      <p className="mt-5 text-xs text-muted">
-        Vous préférez vous connecter pour voir votre abonnement ?{" "}
-        <Link href="/mon-compte" className="font-semibold text-ink underline decoration-brand underline-offset-2 hover:text-brand">
-          Se connecter
-        </Link>
-      </p>
     </PageCompte>
   );
 }

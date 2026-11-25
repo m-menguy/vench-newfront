@@ -261,17 +261,6 @@ async function Contenu({ id: idPromise }: { id: Promise<string> }) {
               </div>
             ))}
           </dl>
-          <p className="mt-4 text-xs text-muted">
-            Le téléphone et l&apos;email ne sont comptés que s&apos;ils sont
-            visibles dans votre{" "}
-            <Link
-              href="/espace-professionnel/profil"
-              className="text-brand-dark underline underline-offset-2"
-            >
-              profil du cabinet
-            </Link>
-            .
-          </p>
         </div>
       </section>
 

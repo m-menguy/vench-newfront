@@ -206,14 +206,6 @@ export function OngletsCarte({
           </p>
         )}
       </div>
-
-      <p className="border-t border-line/70 px-3 py-2 text-right text-xs text-muted">
-        {onglet === "situation"
-          ? "Position indicative : centre de la commune."
-          : onglet === "cadastre"
-            ? "Parcelles cadastrales : IGN, Parcellaire Express."
-            : "Zonage : Géoportail de l'urbanisme. Le règlement fait foi."}
-      </p>
     </div>
   );
 }

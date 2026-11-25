@@ -315,10 +315,6 @@ function Ligne({
               <p className="text-lg leading-tight font-bold">
                 <Floute leurre="000 000 €" />
               </p>
-              <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted">
-                <Icone d={cadenas} className="size-3 text-brand-dark" />
-                Réservé aux abonnés Investisseur
-              </p>
             </div>
           )
         ) : statut === "attente" ? (

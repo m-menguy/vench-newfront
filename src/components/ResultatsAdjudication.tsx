@@ -28,7 +28,6 @@ export function ResultatsAdjudication({ exemple }: { exemple?: Vente }) {
               >
                 Voir les résultats
               </Link>
-              <p className="text-xs text-muted">Prix d&apos;adjudication réservés aux abonnés « Investisseur »</p>
             </div>
           </div>
 

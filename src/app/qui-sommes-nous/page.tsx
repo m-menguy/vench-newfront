@@ -135,13 +135,6 @@ export default function QuiSommesNousPage() {
               <br />
               [adresse postale de la société]
             </p>
-            <p className="mt-4 text-xs leading-relaxed text-muted">
-              Vench ne représente pas les enchérisseurs et ne donne pas de conseil juridique. Pour enchérir,{" "}
-              <Link href="/avocats" className="font-semibold text-brand-dark underline underline-offset-2 hover:text-brand">
-                adressez-vous à un avocat
-              </Link>
-              .
-            </p>
           </div>
 
           <form action={envoyerContact} className="grid gap-4 rounded-xl border border-line/70 bg-white p-5 sm:grid-cols-2 sm:p-6">

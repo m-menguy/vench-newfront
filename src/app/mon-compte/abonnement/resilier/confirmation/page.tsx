@@ -76,9 +76,6 @@ async function Contenu() {
         </form>
       </div>
 
-      <p className="mt-5 text-xs text-muted">
-        Vous pouvez annuler la résiliation jusqu&apos;au {finCourte}, en un clic, depuis Mon espace.
-      </p>
     </>
   );
 }
