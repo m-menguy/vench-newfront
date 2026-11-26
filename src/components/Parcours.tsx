@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 /** Vidéo YouTube du parcours d'achat (domaine sans cookie tant que la lecture n'est pas lancée). */
 const VIDEO = "EHFqYuH0MRo";
 
@@ -27,12 +25,6 @@ export function Parcours() {
             allowFullScreen
             className="aspect-video w-full"
           />
-        </div>
-
-        <div className="mt-8 text-center">
-          <Link href="/faq" className="btn-primary rounded-full">
-            Foire aux questions
-          </Link>
         </div>
       </div>
     </section>

@@ -8,15 +8,17 @@ const tons = {
   vert: "bg-[#e3f4ea] text-[#1f7a4a]",
 };
 
-/** Haut des cartes compactes : photo (ou visuel hachuré), pastille de statut et bouton favori. */
+/** Haut des cartes compactes : photo (ou visuel hachuré), pastille de statut et bouton favori (facultatifs). */
 export function VisuelVente({
   vente,
   statut,
   ton = "bleu",
+  favori = true,
 }: {
   vente: Vente;
-  statut: string;
+  statut?: string;
   ton?: keyof typeof tons;
+  favori?: boolean;
 }) {
   return (
     <div className="relative aspect-[3/2] overflow-hidden">
@@ -46,14 +48,16 @@ export function VisuelVente({
           </svg>
         </div>
       )}
-      <span
-        className={`absolute top-3 left-3 flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium ${tons[ton]}`}
-      >
-        <span aria-hidden className="size-1.5 rounded-full bg-current" />
-        {statut}
-      </span>
+      {statut && (
+        <span
+          className={`absolute top-3 left-3 flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium ${tons[ton]}`}
+        >
+          <span aria-hidden className="size-1.5 rounded-full bg-current" />
+          {statut}
+        </span>
+      )}
       {/* Au-dessus du lien étiré de la carte pour rester cliquable */}
-      <BoutonFavori id={vente.id} className="absolute top-2.5 right-2.5 z-10" />
+      {favori && <BoutonFavori id={vente.id} className="absolute top-2.5 right-2.5 z-10" />}
     </div>
   );
 }

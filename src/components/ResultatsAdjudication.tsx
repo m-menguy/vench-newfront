@@ -33,7 +33,7 @@ export function ResultatsAdjudication({ exemple }: { exemple?: Vente }) {
 
           {exemple?.prixAdjudication !== undefined && (
             <article className="group relative mx-auto w-full max-w-72 overflow-hidden rounded-xl border border-line/80 bg-white transition-shadow hover:shadow-[0_14px_30px_-18px_rgb(15_23_42/0.3)] lg:max-w-none">
-              <VisuelVente vente={exemple} statut={`Adjugée ${formatPrix(exemple.prixAdjudication)}`} ton="vert" />
+              <VisuelVente vente={exemple} favori={false} />
               <div className="p-4">
                 <h3 className="line-clamp-2 text-[15px] leading-snug font-bold">
                   <Link
@@ -46,10 +46,20 @@ export function ResultatsAdjudication({ exemple }: { exemple?: Vente }) {
                 <p className="mt-1.5 truncate text-sm text-muted">
                   {exemple.ville} ({exemple.departementCode})
                 </p>
-                <p className="mt-3 border-t border-line/70 pt-3">
-                  <span className="block text-xs font-semibold">Mise à prix</span>
-                  <span className="text-lg leading-tight font-bold">{formatPrix(exemple.miseAPrix)}</span>
-                </p>
+                <div className="mt-3 border-t border-line/70 pt-3">
+                  <p className="text-xs font-semibold text-[#1f7a4a]">Prix d&apos;adjudication</p>
+                  <p className="mt-0.5 text-3xl leading-tight font-bold text-[#1f7a4a]">
+                    {formatPrix(exemple.prixAdjudication)}
+                  </p>
+                  <p className="mt-1.5 text-sm text-muted">
+                    Mise à prix {formatPrix(exemple.miseAPrix)}
+                    {exemple.prixAdjudication > exemple.miseAPrix && (
+                      <span className="ml-1.5 font-semibold text-ink">
+                        +{Math.round(((exemple.prixAdjudication - exemple.miseAPrix) / exemple.miseAPrix) * 100)} %
+                      </span>
+                    )}
+                  </p>
+                </div>
               </div>
             </article>
           )}
