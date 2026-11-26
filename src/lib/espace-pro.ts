@@ -291,6 +291,27 @@ export function debutPeriode(ref: string) {
   return new Date(Date.parse(ref) - 29 * 86_400_000).toISOString().slice(0, 10);
 }
 
+const JOUR = 86_400_000;
+const estDate = (v: unknown): v is string =>
+  typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+
+export type Periode = { du: string; au: string; jours: number };
+
+/** Période des statistiques choisie dans l'URL (`du`, `au`), par défaut les 30 derniers jours. */
+export function periodeChoisie(
+  du: string | string[] | undefined,
+  au: string | string[] | undefined,
+  ref: string,
+): Periode {
+  let fin = estDate(au) && au <= ref ? au : ref;
+  let debut = estDate(du) ? du : debutPeriode(fin);
+  if (debut > fin) [debut, fin] = [fin, debut];
+  return { du: debut, au: fin, jours: Math.round((Date.parse(fin) - Date.parse(debut)) / JOUR) + 1 };
+}
+
+/** Données de démonstration : les compteurs couvrent 30 jours, ramenés à la durée de la période. */
+export const surPeriode = (n: number, p: Periode) => Math.round((n * p.jours) / 30);
+
 /* -------------------------------------------------------------------------- */
 /* Profil du cabinet                                                           */
 /* -------------------------------------------------------------------------- */

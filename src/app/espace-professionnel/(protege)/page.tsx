@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { Suspense } from "react";
 
+import { FormulaireAuto } from "@/components/filtres/FormulaireAuto";
 import { TableauAnnonces } from "@/components/backoffice/TableauAnnonces";
 import {
   boutonPrincipal,
   carte,
-  dateCourte,
   date,
   fmt,
   lienAction,
@@ -12,22 +13,44 @@ import {
   pictos,
 } from "@/components/backoffice/ui";
 import {
-  debutPeriode,
   getAnnonces,
   getProfil,
+  periodeChoisie,
   statutAnnonce,
+  surPeriode,
 } from "@/lib/espace-pro";
 import { ligneAnnonce } from "@/lib/espace-pro-lignes";
 import { dateDuJour } from "@/lib/ventes";
 import { exigerProfessionnel } from "@/lib/session";
 
-export default async function TableauDeBordPage() {
-  await exigerProfessionnel("/espace-professionnel");
-  const [annonces, profil] = await Promise.all([getAnnonces(), getProfil()]);
-  const ref = await dateDuJour();
+export default function TableauDeBordPage({
+  searchParams,
+}: PageProps<"/espace-professionnel">) {
+  return (
+    <Suspense
+      fallback={
+        <div aria-hidden className="h-64 animate-pulse rounded-2xl bg-white" />
+      }
+    >
+      <TableauDeBord searchParams={searchParams} />
+    </Suspense>
+  );
+}
 
-  const vues = annonces.reduce((t, a) => t + a.vues, 0);
-  const clics = annonces.reduce((t, a) => t + a.clics, 0);
+async function TableauDeBord({
+  searchParams,
+}: Pick<PageProps<"/espace-professionnel">, "searchParams">) {
+  await exigerProfessionnel("/espace-professionnel");
+  const [annonces, profil, ref, sp] = await Promise.all([
+    getAnnonces(),
+    getProfil(),
+    dateDuJour(),
+    searchParams,
+  ]);
+  const periode = periodeChoisie(sp.du, sp.au, ref);
+
+  const vues = surPeriode(annonces.reduce((t, a) => t + a.vues, 0), periode);
+  const clics = surPeriode(annonces.reduce((t, a) => t + a.clics, 0), periode);
   const visibles = annonces.filter((a) => a.visible).length;
   const nonVisibles = annonces.length - visibles;
 
@@ -70,7 +93,7 @@ export default async function TableauDeBordPage() {
       valeur: fmt(vues),
       note: (
         <span className="text-emerald-700">
-          +18 % par rapport aux 30 jours précédents
+          +18 % par rapport à la période précédente
         </span>
       ),
     },
@@ -113,10 +136,35 @@ export default async function TableauDeBordPage() {
           <h1 className="text-3xl font-bold">
             Bonjour Maître {profil.nom}
           </h1>
-          <p className="mt-1 text-sm text-muted">
-            Voici l&apos;activité de vos annonces sur les 30 derniers jours, du{" "}
-            {dateCourte(debutPeriode(ref))} au {date(ref)}.
-          </p>
+          <FormulaireAuto
+            action="/espace-professionnel"
+            className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted"
+          >
+            <label htmlFor="periode-du">Du</label>
+            <input
+              id="periode-du"
+              type="date"
+              name="du"
+              defaultValue={periode.du}
+              max={periode.au}
+              className="rounded-md border border-line bg-white px-2 py-1 text-ink"
+            />
+            <label htmlFor="periode-au">au</label>
+            <input
+              id="periode-au"
+              type="date"
+              name="au"
+              defaultValue={periode.au}
+              min={periode.du}
+              max={ref}
+              className="rounded-md border border-line bg-white px-2 py-1 text-ink"
+            />
+            <noscript>
+              <button type="submit" className={lienAction}>
+                Afficher
+              </button>
+            </noscript>
+          </FormulaireAuto>
         </div>
         <Link href="/deposer-une-annonce" className={boutonPrincipal}>
           <Picto d={pictos.plus} />

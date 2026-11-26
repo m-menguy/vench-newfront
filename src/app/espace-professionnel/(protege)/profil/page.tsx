@@ -11,14 +11,7 @@ export default async function ProfilPage() {
   const [profil, annonces] = await Promise.all([getProfil(), getAnnonces()]);
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Profil du cabinet</h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted">
-          Ces informations accompagnent chacune de vos annonces. Choisissez
-          celles que les visiteurs peuvent voir : l&apos;aperçu à droite se met
-          à jour.
-        </p>
-      </div>
+      <h1 className="text-3xl font-bold">Profil du cabinet</h1>
       <FormulaireProfil
         profil={profil}
         nbAnnonces={annonces.filter((a) => a.visible).length}

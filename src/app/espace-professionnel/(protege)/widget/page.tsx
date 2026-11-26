@@ -11,13 +11,7 @@ export default async function WidgetPage() {
   const profil = await getProfil();
   return (
     <div className="max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">Widget</h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted">
-          Affichez vos ventes à venir sur le site de votre cabinet, aux couleurs
-          de votre site.
-        </p>
-      </div>
+      <h1 className="text-3xl font-bold">Widget</h1>
       <PageWidget
         couleur={profil.widget.couleur}
         identifiant={profil.widget.identifiant}
