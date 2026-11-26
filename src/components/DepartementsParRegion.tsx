@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useDeferredValue, useRef, useState } from "react";
 
-import { CarteFrance, teinte, teinteRegion } from "@/components/CarteFrance";
+import { CarteFrance, teinte } from "@/components/CarteFrance";
 import { departements, departementsParRegion } from "@/data/referentiel";
 import { formatDate, formatPrix } from "@/lib/format";
 
@@ -30,16 +30,12 @@ const normaliser = (s: string) =>
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 
-const regionDe = (code: string) => departementsParRegion.find((g) => g.departements.some((d) => d.code === code))?.region;
+const tousLesDepartements = departementsParRegion
+  .flatMap((g) => g.departements.map((d) => ({ ...d, region: g.region })))
+  .sort((a, b) => a.code.localeCompare(b.code, "fr", { numeric: true }));
 
-/** Ventes par département : carte interactive + panneau région / fiche département. */
+/** Ventes par département : carte interactive + liste des départements avec recherche / fiche département. */
 export function DepartementsParRegion({ ventesParDepartement, resultatsParDepartement }: Props) {
-  const total = (codes: { code: string }[]) => codes.reduce((n, d) => n + (ventesParDepartement[d.code] ?? 0), 0);
-
-  // Région ouverte par défaut : celle qui a le plus de ventes
-  const [region, setRegion] = useState(
-    () => [...departementsParRegion].sort((a, b) => total(b.departements) - total(a.departements))[0].region,
-  );
   const [codeZoome, setCodeZoome] = useState<string | null>(null);
   const [recherche, setRecherche] = useState("");
   const [survole, setSurvole] = useState<string>();
@@ -49,11 +45,7 @@ export function DepartementsParRegion({ ventesParDepartement, resultatsParDepart
   const choisirDepartement = useCallback((code: string | null) => {
     setCodeZoome(code);
     setSurvole(undefined);
-    const r = code && regionDe(code);
-    if (r) {
-      setRegion(r);
-      setRecherche("");
-    }
+    if (code) setRecherche("");
     // Sur mobile, la fiche s'affiche sous la carte : on l'amène à l'écran (après le début du zoom)
     if (code && window.matchMedia("(max-width: 1023px)").matches) {
       setTimeout(() => {
@@ -67,12 +59,9 @@ export function DepartementsParRegion({ ventesParDepartement, resultatsParDepart
     }
   }, []);
 
-  const groupe = departementsParRegion.find((g) => g.region === region)!;
   const liste = q
-    ? departementsParRegion
-        .flatMap((g) => g.departements.map((d) => ({ ...d, region: g.region })))
-        .filter((d) => normaliser(`${d.code} ${d.nom} ${d.region}`).includes(q))
-    : groupe.departements;
+    ? tousLesDepartements.filter((d) => normaliser(`${d.code} ${d.nom} ${d.region}`).includes(q))
+    : tousLesDepartements;
 
   return (
     <section id="departements" className="relative scroll-mt-24 bg-gradient-to-b from-white via-surface to-white py-20">
@@ -92,7 +81,7 @@ export function DepartementsParRegion({ ventesParDepartement, resultatsParDepart
           <div className="-mx-2 w-[calc(100%+1rem)] sm:mx-auto sm:w-full sm:max-w-[420px]">
             <CarteFrance
               ventesParDepartement={ventesParDepartement}
-              codesActifs={q ? liste.map((d) => d.code) : groupe.departements.map((d) => d.code)}
+              codesActifs={q ? liste.map((d) => d.code) : undefined}
               codeSurvole={survole}
               codeZoome={codeZoome}
               onZoom={choisirDepartement}
@@ -109,10 +98,6 @@ export function DepartementsParRegion({ ventesParDepartement, resultatsParDepart
                   {l.label}
                 </span>
               ))}
-              <span className="flex items-center gap-1.5">
-                <span className="size-3 rounded-sm" style={{ background: teinteRegion }} />
-                Région sélectionnée
-              </span>
               <span className="w-full text-center text-[10px] text-muted/70">
                 Ventes à venir · Fond de carte : IGN – Admin Express
               </span>
@@ -152,44 +137,19 @@ export function DepartementsParRegion({ ventesParDepartement, resultatsParDepart
                   />
                 </label>
 
-                {!q && (
-                  <ul className="mt-5 flex flex-wrap gap-1.5" aria-label="Régions">
-                    {departementsParRegion.map((g) => (
-                      <li key={g.region}>
-                        <button
-                          type="button"
-                          onClick={() => setRegion(g.region)}
-                          aria-pressed={g.region === region}
-                          className={`rounded-full px-3 py-2 font-display text-xs font-semibold sm:py-1.5 transition-colors ${
-                            g.region === region
-                              ? "bg-brand text-white"
-                              : "bg-surface text-ink hover:bg-brand-soft hover:text-brand"
-                          }`}
-                        >
-                          {g.region}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
 
                 <div className="mt-6 border-t border-line/70 pt-5">
                   <div className="mb-3 flex items-center justify-between gap-3">
-                    <h3 className="font-bold">{q ? `Résultats pour « ${recherche} »` : region}</h3>
-                    {!q && total(groupe.departements) > 0 && (
-                      <Link
-                        href={`/ventes?region=${encodeURIComponent(region)}`}
-                        className="shrink-0 font-display text-sm font-semibold text-brand hover:underline"
-                      >
-                        {total(groupe.departements)} vente{total(groupe.departements) > 1 ? "s" : ""} →
-                      </Link>
-                    )}
+                    <h3 className="font-bold">{q ? `Résultats pour « ${recherche} »` : "Tous les départements"}</h3>
+                    <span className="shrink-0 text-xs text-muted">
+                      {liste.length} département{liste.length > 1 ? "s" : ""}
+                    </span>
                   </div>
 
                   {liste.length === 0 ? (
                     <p className="text-sm text-muted">Aucun département ne correspond.</p>
                   ) : (
-                    <ul className="-mx-2 grid max-h-80 gap-x-4 overflow-y-auto sm:max-h-64 sm:grid-cols-2">
+                    <ul className="-mx-2 grid max-h-96 gap-x-4 overflow-y-auto sm:max-h-[22rem] sm:grid-cols-2">
                       {liste.map((d) => {
                         const n = ventesParDepartement[d.code] ?? 0;
                         return (
@@ -250,7 +210,7 @@ function FicheDepartement({
         <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden>
           <path d="M15 5l-7 7 7 7" />
         </svg>
-        {regionDe(code)}
+        Tous les départements
       </button>
 
       <div className="flex items-center gap-3">
