@@ -34,6 +34,7 @@ export const navigation = {
   liens: [
     { href: "/resultats", label: "Résultats" },
     { href: "/guide", label: "Comprendre les enchères" },
+    { href: "/blog", label: "Actualités" },
     { href: "/abonnement", label: "Tarifs" },
   ],
 } as const;

@@ -1,18 +1,16 @@
 import Link from "next/link";
 
-import { ArticleCard } from "@/components/ArticleCard";
 import { GlossaireRecherche, type TermeCourt } from "@/components/guide/GlossaireRecherche";
 import { SousNavigation } from "@/components/guide/SousNavigation";
 import { JsonLd } from "@/components/JsonLd";
 import { Icone, icones } from "@/components/vente/Icone";
 import { faq, glossaire, guide } from "@/data/editorial";
 import { construireMetadata, filAriane, urlAbsolue } from "@/lib/seo";
-import { getArticles } from "@/lib/ventes";
 
 export const metadata = construireMetadata({
   titre: "Comprendre les ventes aux enchères immobilières judiciaires",
   description:
-    "Acheter aux enchères immobilières judiciaires, étape par étape : repérer une vente, visiter, calculer son budget, mandater un avocat, l'audience et l'après-adjudication. FAQ, glossaire et articles.",
+    "Acheter aux enchères immobilières judiciaires, étape par étape : repérer une vente, visiter, calculer son budget, mandater un avocat, l'audience et l'après-adjudication. FAQ et glossaire.",
   chemin: "/guide",
 });
 
@@ -20,7 +18,6 @@ const sections = [
   { id: "guide", label: "Le guide" },
   { id: "questions", label: "Questions fréquentes" },
   { id: "glossaire", label: "Glossaire" },
-  { id: "articles", label: "Articles" },
 ];
 
 const etapes = [
@@ -101,8 +98,7 @@ const resume = (html: string) => {
   return texte.length > 220 ? `${texte.slice(0, 217).replace(/\s+\S*$/, "")}…` : texte;
 };
 
-export default async function GuidePage() {
-  const articles = (await getArticles({ categorie: "Guide des ventes aux enchères immobilières", limite: 6 })) ?? [];
+export default function GuidePage() {
   const tous: TermeCourt[] = glossaire.map((t) => ({
     terme: t.terme,
     slug: t.slug,
@@ -266,24 +262,6 @@ export default async function GuidePage() {
           <GlossaireRecherche essentiels={essentiels} tous={tous} />
         </section>
 
-        {/* Articles */}
-        {articles.length > 0 && (
-          <section id="articles" aria-labelledby="articles-titre" className="mt-16 scroll-mt-32">
-            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-              <h2 id="articles-titre" className="section-title">
-                Articles
-              </h2>
-              <Link href="/blog" className="text-sm font-semibold text-brand-dark hover:text-brand">
-                Tous les articles →
-              </Link>
-            </div>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {articles.map((a) => (
-                <ArticleCard key={a.slug} article={a} />
-              ))}
-            </div>
-          </section>
-        )}
       </div>
     </div>
   );

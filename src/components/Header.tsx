@@ -113,13 +113,13 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-white">
       <div className="container-site">
-        <div className="flex h-16 items-center gap-10">
+        <div className="flex h-16 items-center gap-8">
           <Link href="/" className="shrink-0" onClick={() => setOuvert(false)}>
             <Image src="/img/logo.svg" alt="Vench" width={169} height={36} priority className="h-6 w-auto" />
           </Link>
 
           <nav className="hidden flex-1 xl:block" aria-label="Navigation principale">
-            <ul className="flex items-center gap-8">
+            <ul className="flex items-center gap-5">
               <MenuVentes actif={ventesActif} />
               {navigation.liens.map((item) => (
                 <li key={item.href}>
@@ -211,7 +211,6 @@ export function Header() {
             <ul className="border-t border-line/70 pt-2">
               {[
                 ...navigation.liens,
-                { href: "/blog", label: "Blog" },
                 { href: "/faq", label: "Foire aux questions" },
               ].map((item) => (
                 <li key={item.href}>
