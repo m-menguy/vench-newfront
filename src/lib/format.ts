@@ -3,6 +3,12 @@ const surface = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
 
 export const formatPrix = (montant: number) => prix.format(montant);
 
+const nombre = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+
+/** Fourchette au m² : "2 900 – 3 400 €/m²" (coupure possible seulement après le tiret). */
+export const formatFourchetteM2 = (bas: number, haut: number) =>
+  `${nombre.format(bas)}\u00a0– ${nombre.format(haut)}\u00a0€/m²`;
+
 export const formatSurface = (m2: number) => `${surface.format(m2)} m²`;
 
 /** "2026-11-19" -> "19/11/2026" (sans passer par Date pour éviter les décalages de fuseau). */
@@ -45,6 +51,15 @@ export function formatDateTexte(iso: string) {
   return dateSansJour.format(new Date(`${iso}T00:00:00Z`));
 }
 
+/** Espace insécable : empêche « 14 » et « h » d'être séparés en fin de ligne. */
+const NBSP = "\u00a0";
+
+/** "14:00" -> "14 h", "13:30" -> "13 h 30" (espaces insécables). */
+export function formatHeure(hhmm: string) {
+  const [h, m] = hhmm.split(":");
+  return m && m !== "00" ? `${Number(h)}${NBSP}h${NBSP}${m}` : `${Number(h)}${NBSP}h`;
+}
+
 /** Instant ISO -> "29 octobre 2026 à 1 h 20" (heure de Paris). */
 export function formatDateHeure(instant: string) {
   const d = new Date(instant);
@@ -52,5 +67,5 @@ export function formatDateHeure(instant: string) {
   const [h, m] = new Intl.DateTimeFormat("fr-FR", { hour: "numeric", minute: "2-digit", timeZone: "Europe/Paris" })
     .format(d)
     .split(":");
-  return `${jour} à ${Number(h)} h ${m}`;
+  return `${jour} à ${formatHeure(`${h}:${m}`)}`;
 }

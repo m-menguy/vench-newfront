@@ -20,7 +20,7 @@ import { lienAgenda } from "@/lib/agenda";
 import { getCabinet } from "@/lib/cabinet";
 import { consignation } from "@/lib/frais";
 import { coordonneesCommune } from "@/lib/geo";
-import { dateHeureParis, formatDate, formatDateLongue, formatPrix, formatSurface } from "@/lib/format";
+import { dateHeureParis, formatDate, formatDateLongue, formatFourchetteM2, formatPrix, formatSurface, formatHeure } from "@/lib/format";
 import { construireMetadata, filAriane, resumer, urlAbsolue, type Miette } from "@/lib/seo";
 import { utilisateurConnecte } from "@/lib/session";
 import { dansDepartement, deDepartement } from "@/lib/territoires";
@@ -28,7 +28,7 @@ import type { Vente } from "@/lib/types";
 import {
   getAllVenteSlugs,
   getDepartement,
-  getRepereDePrix,
+  getEstimationM2,
   getTribunal,
   getVente,
   getVentesAVenir,
@@ -48,9 +48,11 @@ export async function generateMetadata({ params }: PageProps<"/ventes/[slug]">):
     description: resumer(
       `${vente.type}${vente.surface ? ` de ${formatSurface(vente.surface)}` : ""} à ${vente.ville} (${vente.codePostal}), ` +
         (adjugee
-          ? `adjugé ${formatPrix(vente.prixAdjudication!)} le ${formatDate(vente.dateVente)}`
+          ? // Prix d'adjudication réservé à la formule Investisseur : jamais dans les balises meta
+            `adjugé le ${formatDate(vente.dateVente)}`
           : `mise à prix ${formatPrix(vente.miseAPrix)}, audience le ${formatDate(vente.dateVente)} à ${vente.heureVente}`) +
-        `${tribunal ? ` au tribunal judiciaire de ${tribunal.nom}` : ""}. ${vente.description}`,
+        // Descriptif réservé aux abonnés : jamais dans les balises meta (lisibles dans le code source)
+        `${tribunal ? ` au tribunal judiciaire de ${tribunal.nom}` : ""}.${vente.reserveeAbonnes ? "" : ` ${vente.description}`}`,
     ),
     chemin: `/ventes/${vente.slug}`,
     image: vente.image,
@@ -104,7 +106,7 @@ function titreLisible(titre: string) {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-const heure = (h: string) => h.replace(":", " h ").replace(/ h 00$/, " h");
+const heure = formatHeure;
 const carte = "rounded-2xl border border-line/70 bg-white p-5 sm:p-6";
 const boutonVerrouille =
   "inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-md border border-line bg-surface/60 px-4 py-2.5 text-sm font-semibold text-ink/45";
@@ -124,9 +126,9 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
   const vente = await getVente(await slug);
   if (!vente) notFound();
 
-  const [utilisateur, repere, duDepartement, duTribunal, centre, cabinet] = await Promise.all([
+  const [utilisateur, estimation, duDepartement, duTribunal, centre, cabinet] = await Promise.all([
     utilisateurConnecte(),
-    getRepereDePrix(vente),
+    getEstimationM2(vente),
     getVentesAVenir({ departement: vente.departementCode }),
     getVentesAVenir({ tribunal: vente.tribunalCode }),
     coordonneesCommune(vente.ville, vente.codePostal),
@@ -134,6 +136,8 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
     getCabinet(),
   ]);
   const abonne = Boolean(utilisateur?.abonnement);
+  // Prix d'adjudication : formule Investisseur uniquement (comme la page Résultats)
+  const prixAdjugeVisible = utilisateur?.abonnement?.formule === "Investisseur";
 
   const tribunal = getTribunal(vente.tribunalCode);
   const departement = getDepartement(vente.departementCode);
@@ -161,49 +165,55 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
     { label: `${vente.ville}, référence ${vente.id}` },
   ];
 
-  const chiffres = [
+  type Chiffre = { libelle: string; valeur?: string; note?: string; mention?: string; accent?: boolean; leurre?: string };
+  /** Donnée réservée : sans accès, seul le leurre est conservé (la vraie valeur ne part jamais au navigateur). */
+  const reserve = (acces: boolean, c: Chiffre & { leurre: string }): Chiffre =>
+    acces ? c : { libelle: c.libelle, accent: c.accent, leurre: c.leurre };
+
+  const chiffres: Chiffre[] = [
     adjugee
-      ? {
+      ? reserve(prixAdjugeVisible, {
           libelle: "Adjugé à",
           valeur: formatPrix(vente.prixAdjudication!),
           note: `Mise à prix ${formatPrix(vente.miseAPrix)}`,
           accent: true,
-        }
+          leurre: "000 000 €",
+        })
       : {
           libelle: "Mise à prix",
           valeur: formatPrix(vente.miseAPrix),
           note: "Les enchères démarrent à ce montant",
           accent: true,
         },
-    ...(repere && !adjugee
+    ...(estimation && !adjugee
       ? [
-          {
-            libelle: "Repère de prix",
-            valeur: `≈ ${formatPrix(repere.montant)}`,
-            note: `Prix d'adjudication estimé d'après ${repere.comparables} ventes comparables`,
+          reserve(abonne, {
+            libelle: "Estimation au m²",
+            valeur: formatFourchetteM2(estimation.bas, estimation.haut),
+            mention: estimation.dvf ? "Prix basé sur DVF et sur les enchères passées" : "Prix basé sur les enchères passées",
             accent: true,
-            leurre: "≈ 000 000 €",
-          },
+            leurre: "0 000 – 0 000 €/m²",
+          }),
         ]
       : []),
-    {
+    reserve(abonne, {
       libelle: "Consignation",
       valeur: formatPrix(montantConsignation),
       note: "Chèque de banque à l'ordre de la CARPA ou caution bancaire",
       leurre: "00 000 €",
-    },
+    }),
+    // Date d'audience publique (calendrier, référencement)
     {
       libelle: "Audience",
       valeur: formatDate(vente.dateVente),
       note: `${formatDateLongue(vente.dateVente).replace(/ \d{4}$/, "")} à ${heure(vente.heureVente)}`,
-      leurre: "00/00/0000",
     },
-    {
+    reserve(abonne, {
       libelle: "Occupation",
       valeur: vente.occupation,
       note: vente.occupation === "Libre" ? "Libre de toute occupation" : "Selon le cahier des conditions",
       leurre: "Occupé",
-    },
+    }),
   ];
 
   const etapes = [
@@ -212,7 +222,9 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
           .replace(/^\S+ /, "")
           .replace(/ \d{4}$/, "")} à ${heure(visite.debut)}.`
       : "Se renseigner sur la visite auprès de l'avocat poursuivant.",
-    `Préparer la consignation de ${formatPrix(montantConsignation)} : chèque de banque à l'ordre de la CARPA ou caution bancaire.`,
+    abonne
+      ? `Préparer la consignation de ${formatPrix(montantConsignation)} : chèque de banque à l'ordre de la CARPA ou caution bancaire.`
+      : "Préparer la consignation : chèque de banque à l'ordre de la CARPA ou caution bancaire.",
     `Mandater un avocat du barreau ${tribunal ? `de ${tribunal.nom}` : "du tribunal"} : lui seul peut porter les enchères.`,
     "Après l'audience : 10 jours de surenchère, puis 2 mois pour payer le prix et les frais.",
   ];
@@ -252,7 +264,7 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
             }`}
           >
             <span aria-hidden className="size-1.5 rounded-full bg-current" />
-            {adjugee ? `Adjugée ${formatPrix(vente.prixAdjudication!)}` : "À venir"}
+            {adjugee ? (prixAdjugeVisible ? `Adjugée ${formatPrix(vente.prixAdjudication!)}` : "Adjugée") : "À venir"}
           </span>
           <span className="flex items-center gap-1.5 text-muted">
             <Icone d={icones.document} className="size-3.5" />
@@ -325,7 +337,7 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
               className="border-line/70 p-4 not-last:border-b sm:border-r lg:border-b-0 lg:last:border-r-0"
             >
               <dt className="text-xs font-semibold">{c.libelle}</dt>
-              {"leurre" in c && c.leurre && !abonne ? (
+              {c.valeur === undefined && c.leurre ? (
                 <>
                   {/* Réservé aux abonnés : seule une valeur factice est envoyée au navigateur */}
                   <dd className={`mt-1 font-display text-xl font-bold ${c.accent ? "text-brand" : ""}`}>
@@ -338,7 +350,11 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
               ) : (
                 <>
                   <dd className={`mt-1 font-display text-xl font-bold ${c.accent ? "text-brand" : ""}`}>{c.valeur}</dd>
-                  <dd className="mt-1 text-xs leading-snug text-muted">{c.note}</dd>
+                  {c.mention ? (
+                    <dd className="mt-1 text-xs leading-snug text-muted italic">{c.mention}</dd>
+                  ) : (
+                    <dd className="mt-1 text-xs leading-snug text-muted">{c.note}</dd>
+                  )}
                 </>
               )}
             </div>
@@ -367,7 +383,9 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
               <dl className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
                 <div>
                   <dt className="inline font-semibold">Occupation : </dt>
-                  <dd className="inline text-ink/80">{vente.occupation}</dd>
+                  <dd className="inline text-ink/80">
+                    {abonne ? vente.occupation : <Floute leurre="Occupé" />}
+                  </dd>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <dt className="font-semibold">Adresse :</dt>

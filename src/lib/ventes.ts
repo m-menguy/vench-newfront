@@ -2,6 +2,7 @@ import { cacheLife } from "next/cache";
 
 import { departements, tribunaux } from "@/data/referentiel";
 import { ventes } from "@/data/ventes";
+import { getPrixDvf, mediane, quantile } from "@/lib/dvf";
 import type { StatutResultat, TypeVente, Vente } from "@/lib/types";
 
 // Couche d'accès aux données : seul endroit à modifier pour brancher l'API.
@@ -166,19 +167,78 @@ export async function getActiviteTribunal(code: string) {
   };
 }
 
+export type EstimationM2 = {
+  /** Fourchette de prix d'adjudication au m² */
+  bas: number;
+  haut: number;
+  /** Nombre d'enchères passées ayant servi au calcul */
+  comparables: number;
+  /** Vrai si la fourchette s'appuie sur DVF (sinon : enchères passées seules) */
+  dvf: boolean;
+};
+
 /**
- * Repère de prix : mise à prix × rapport moyen « prix adjugé / mise à prix » des ventes adjugées du même type
- * (tous types confondus s'il y en a trop peu). Indicatif.
+ * Comparables par ordre de proximité : même code postal (partie de la ville), même ville, même département,
+ * puis toutes les ventes. On retient le premier niveau qui en compte assez.
  */
-export async function getRepereDePrix(vente: Vente): Promise<{ montant: number; comparables: number } | undefined> {
+function plusProches<T extends { vente: Vente }>(vente: Vente, liste: T[], minimum: number): T[] {
+  const niveaux = [
+    (v: Vente) => v.ville === vente.ville && v.codePostal === vente.codePostal,
+    (v: Vente) => v.ville === vente.ville,
+    (v: Vente) => v.departementCode === vente.departementCode,
+    () => true,
+  ];
+  for (const n of niveaux) {
+    const retenus = liste.filter((c) => n(c.vente));
+    if (retenus.length >= minimum) return retenus;
+  }
+  return liste;
+}
+
+/**
+ * Estimation du prix d'adjudication au m², en fourchette, indicative :
+ * fourchette DVF du secteur (1er–3e quartiles des prix au m²) × décote constatée aux enchères passées
+ * les plus proches (prix adjugé / valeur DVF). Sans données DVF : prix adjugés au m² des enchères passées proches.
+ * La fourchette ne commence pas sous la mise à prix ramenée au m² (les enchères démarrent à ce montant).
+ */
+export async function getEstimationM2(vente: Vente): Promise<EstimationM2 | undefined> {
   "use cache";
   cacheLife("hours");
-  const adjugees = ventes.filter((v) => v.prixAdjudication !== undefined && v.miseAPrix > 0 && v.id !== vente.id);
-  const memeType = adjugees.filter((v) => v.type === vente.type);
-  const base = memeType.length >= 3 ? memeType : adjugees;
+  if (!vente.surface) return undefined;
+  const surface = vente.surface;
+  const adjugees = ventes.filter((v) => v.prixAdjudication !== undefined && v.surface && v.id !== vente.id);
+  const plancher = vente.miseAPrix / surface;
+  const fourchette = (bas: number, haut: number, comparables: number, dvf: boolean): EstimationM2 => {
+    // Mise à prix au-dessus du bas de fourchette : on part de la mise à prix en gardant la largeur de la fourchette
+    if (bas < plancher) [bas, haut] = [plancher, Math.max(haut, plancher + (haut - bas))];
+    const pas = haut >= 5000 ? 100 : 50;
+    const b = Math.round(bas / pas) * pas;
+    return { bas: b, haut: Math.max(b + pas, Math.round(haut / pas) * pas), comparables, dvf };
+  };
+
+  const marche = await getPrixDvf(vente.type, vente.ville, vente.codePostal);
+  if (marche) {
+    const decotes = (
+      await Promise.all(
+        adjugees.map(async (v) => {
+          const m = await getPrixDvf(v.type, v.ville, v.codePostal);
+          return m && { vente: v, rapport: v.prixAdjudication! / (m.prixM2 * v.surface!) };
+        }),
+      )
+    ).filter((d) => d !== undefined);
+    const memeType = decotes.filter((d) => d.vente.type === vente.type);
+    const base = plusProches(vente, memeType.length >= 3 ? memeType : decotes, 2);
+    if (base.length > 0) {
+      const decote = mediane(base.map((d) => d.rapport));
+      return fourchette(marche.bas * decote, marche.haut * decote, base.length, true);
+    }
+  }
+
+  const auM2 = adjugees.filter((v) => v.type === vente.type).map((v) => ({ vente: v, prix: v.prixAdjudication! / v.surface! }));
+  const base = plusProches(vente, auM2, 2);
   if (base.length === 0) return undefined;
-  const rapport = base.reduce((t, v) => t + v.prixAdjudication! / v.miseAPrix, 0) / base.length;
-  return { montant: Math.round((vente.miseAPrix * rapport) / 1000) * 1000, comparables: base.length };
+  const prix = base.map((d) => d.prix);
+  return fourchette(quantile(prix, 0.25), quantile(prix, 0.75), base.length, false);
 }
 
 export async function getVente(slug: string): Promise<Vente | undefined> {

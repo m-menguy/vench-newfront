@@ -100,8 +100,25 @@ function MenuVentes({ actif }: { actif: boolean }) {
   );
 }
 
-export function Header() {
+export type EspaceConnecte = "abonne" | "pro";
+
+/**
+ * `espace` : compte connecté -> un seul bouton « Mon espace » vers l'espace correspondant
+ * (sinon, les deux accès « Espace abonné » et « Espace professionnel »).
+ * `sansAbonnement` : masque « Je m'abonne » (abonné ou professionnel connecté).
+ */
+export function Header({ espace, sansAbonnement = false }: { espace?: EspaceConnecte; sansAbonnement?: boolean }) {
   const pathname = usePathname();
+  const espaces = espace
+    ? [
+        espace === "pro"
+          ? { href: "/espace-professionnel", label: "Mon espace" }
+          : { href: "/mon-compte", label: "Mon espace" },
+      ]
+    : [
+        { href: "/mon-compte", label: "Espace abonné" },
+        { href: "/espace-professionnel", label: "Espace professionnel" },
+      ];
   const [ouvert, setOuvert] = useState(false);
 
   const estActif = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
@@ -136,43 +153,24 @@ export function Header() {
           </nav>
 
           <div className="hidden items-center gap-2 xl:flex">
-            <Link
-              href="/mon-compte"
-              aria-current={estActif("/mon-compte") ? "page" : undefined}
-              className={boutonEspace}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="size-4 text-brand"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden
+            {espaces.map((e) => (
+              <Link
+                key={e.href}
+                href={e.href}
+                aria-current={estActif(e.href) ? "page" : undefined}
+                className={boutonEspace}
               >
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 21a8 8 0 0 1 16 0" />
-              </svg>
-              Espace abonné
-            </Link>
-            <Link href="/espace-professionnel" className={boutonEspace}>
-              <svg
-                viewBox="0 0 24 24"
-                className="size-4 text-brand"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden
+                {e.label}
+              </Link>
+            ))}
+            {!sansAbonnement && (
+              <Link
+                href="/abonnement"
+                className="rounded-md bg-brand px-4 py-2 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-brand-dark"
               >
-                <path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0zM8 21h8" />
-              </svg>
-              Espace professionnel
-            </Link>
-            <Link
-              href="/abonnement"
-              className="rounded-md bg-brand px-4 py-2 text-sm font-semibold whitespace-nowrap text-white transition-colors hover:bg-brand-dark"
-            >
-              Je m&apos;abonne
-            </Link>
+                Je m&apos;abonne
+              </Link>
+            )}
           </div>
 
           <button
@@ -225,27 +223,25 @@ export function Header() {
               ))}
             </ul>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Link
-                href="/mon-compte"
-                onClick={() => setOuvert(false)}
-                className="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-surface"
-              >
-                Espace abonné
-              </Link>
-              <Link
-                href="/espace-professionnel"
-                onClick={() => setOuvert(false)}
-                className="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-surface"
-              >
-                Espace professionnel
-              </Link>
-              <Link
-                href="/abonnement"
-                onClick={() => setOuvert(false)}
-                className="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
-              >
-                Je m&apos;abonne
-              </Link>
+              {espaces.map((e) => (
+                <Link
+                  key={e.href}
+                  href={e.href}
+                  onClick={() => setOuvert(false)}
+                  className="rounded-md border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-surface"
+                >
+                  {e.label}
+                </Link>
+              ))}
+              {!sansAbonnement && (
+                <Link
+                  href="/abonnement"
+                  onClick={() => setOuvert(false)}
+                  className="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark"
+                >
+                  Je m&apos;abonne
+                </Link>
+              )}
             </div>
           </div>
         </nav>

@@ -7,7 +7,7 @@ import { FormulaireAuto } from "@/components/filtres/FormulaireAuto";
 import { titreCarte, VenteImage } from "@/components/VenteCard";
 import { Icone, icones } from "@/components/vente/Icone";
 import { departements, tribunaux } from "@/data/referentiel";
-import { formatDateLongue, formatPrix } from "@/lib/format";
+import { formatDateLongue, formatHeure, formatPrix } from "@/lib/format";
 import type { SearchParams } from "@/lib/search-params";
 import { construireMetadata, filAriane } from "@/lib/seo";
 import type { Vente } from "@/lib/types";
@@ -120,10 +120,12 @@ async function Calendrier({ searchParams }: { searchParams: Promise<SearchParams
             {(["tribunal", "departement"] as const).map((p) => (
               <label
                 key={p}
-                className="cursor-pointer rounded px-3 py-1.5 text-sm font-semibold text-ink/70 has-checked:bg-ink has-checked:text-white"
+                className="flex cursor-pointer flex-col items-center rounded px-3 py-1 text-sm leading-tight font-semibold text-ink/70 has-checked:bg-ink has-checked:text-white"
               >
                 <input type="radio" name="par" value={p} defaultChecked={par === p} className="sr-only" />
                 {p === "tribunal" ? "Tribunal" : "Département"}
+                {/* Le filtre porte sur le lieu de la vente */}
+                <span className="text-[0.6875rem] font-normal opacity-75">de la vente</span>
               </label>
             ))}
           </div>
@@ -320,11 +322,7 @@ function BlocTribunal({ code, ventes }: { code: string; ventes: Vente[] }) {
       </h3>
       <p className="text-xs text-muted">
         à{" "}
-        {ventes
-          .map((v) => v.heureVente)
-          .sort()[0]
-          .replace(":", " h ")
-          .replace(/ h 00$/, " h")}
+        {formatHeure(ventes.map((v) => v.heureVente).sort()[0])}
       </p>
       <ul className="mt-2 space-y-2">
         {ventes.map((v) => (

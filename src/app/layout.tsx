@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Inter, Source_Serif_4 } from "next/font/google";
 
 import { CookieBanner } from "@/components/CookieBanner";
 import { Footer } from "@/components/Footer";
+import { EnTete } from "@/components/EnTete";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
 import { organisation, siteWeb } from "@/lib/seo";
@@ -60,7 +62,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Aller au contenu
         </a>
-        <Header />
+        {/* La session (cookies) est lue à la requête ; en attendant, l'en-tête par défaut */}
+        <Suspense fallback={<Header />}>
+          <EnTete />
+        </Suspense>
         <main id="contenu" className="flex-1">
           {children}
         </main>

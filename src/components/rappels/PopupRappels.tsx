@@ -6,12 +6,12 @@ import { useEffect, useRef, useState } from "react";
 import { CLE_RAPPELS, CLE_RAPPELS_VUS, cleAlerte, ecrireListe, lireListe } from "@/components/rappels/stockage";
 import { Icone, icones } from "@/components/vente/Icone";
 import { lienAgenda } from "@/lib/agenda";
-import { formatDateLongue } from "@/lib/format";
+import { formatDateLongue, formatHeure } from "@/lib/format";
 import { aujourdhuiParis, cleRappel, etapeRappel, type Echeance, type EtapeRappel } from "@/lib/rappels";
 
 type Rappel = Echeance & { etape: EtapeRappel; jours: number; motif: "favori" | "alerte" };
 
-const heure = (h: string) => h.replace(":", " h ").replace(/ h 00$/, " h");
+const heure = formatHeure;
 
 function quand(r: Rappel) {
   if (r.jours === 0) return "Aujourd'hui";

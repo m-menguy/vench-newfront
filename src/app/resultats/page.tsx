@@ -83,10 +83,12 @@ async function Liste({
 }) {
   const sp = await searchParams;
   const filtres = parseFiltres(sp);
-  const [ventes, sansDate, utilisateur, ref] = await Promise.all([
+  const utilisateur = await utilisateurConnecte();
+  // Occupation réservée aux abonnés : filtre ignoré sinon (il permettrait de la déduire)
+  if (!utilisateur?.abonnement) delete filtres.occupations;
+  const [ventes, sansDate, ref] = await Promise.all([
     getResultats(filtres),
     getResultats({ ...filtres, date: undefined }),
-    utilisateurConnecte(),
     dateDuJour(),
   ]);
   // Les prix d'adjudication sont réservés à la formule Investisseur
@@ -103,6 +105,7 @@ async function Liste({
         <PanneauFiltres
           key={urlVentes(filtres, { chemin: "/resultats" })}
           mode="resultats"
+          occupationReservee={!utilisateur?.abonnement}
           filtres={filtres}
           total={ventes.length}
           datesAudience={datesVente}

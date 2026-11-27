@@ -232,5 +232,4 @@ export const date = (iso: string) => iso.split("-").reverse().join("/");
 /** « 2026-11-13 » -> « 13/11 » */
 export const dateCourte = (iso: string) =>
   iso.split("-").reverse().slice(0, 2).join("/");
-export const heure = (h: string) =>
-  h.replace(":", " h ").replace(/ h 00$/, " h");
+export { formatHeure as heure } from "@/lib/format";

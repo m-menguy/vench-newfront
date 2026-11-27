@@ -191,6 +191,26 @@ function Bloc({
 }
 
 /** Filtres latéraux de /ventes : chaque changement met à jour la liste (formulaire GET sans JavaScript). */
+/** « 🔒 Réservé aux abonnés », vers la page des formules. */
+function LienReserve() {
+  return (
+    <Link href="/abonnement" className="block text-xs text-muted hover:text-brand-dark hover:underline">
+      <svg
+        viewBox="0 0 24 24"
+        className="mr-1 inline size-3 -translate-y-px text-brand-dark"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden
+      >
+        <rect x="5" y="11" width="14" height="9" rx="1.5" />
+        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+      </svg>
+      Réservé aux abonnés
+    </Link>
+  );
+}
+
 export function PanneauFiltres({
   filtres,
   total,
@@ -198,6 +218,7 @@ export function PanneauFiltres({
   nbFiltres,
   vue,
   mode = "ventes",
+  occupationReservee = false,
 }: {
   filtres: FiltresVentes;
   total: number;
@@ -206,6 +227,8 @@ export function PanneauFiltres({
   vue: string;
   /** « resultats » : ventes passées (bloc Résultat à la place de Visite) */
   mode?: "ventes" | "resultats";
+  /** Visiteur non abonné : filtre Occupation verrouillé (ignoré aussi côté serveur) */
+  occupationReservee?: boolean;
 }) {
   const chemin = mode === "resultats" ? "/resultats" : "/ventes";
   const router = useRouter();
@@ -408,21 +431,8 @@ export function PanneauFiltres({
               />
               <span>
                 Inclure les biens à vendre prochainement
-                <span id="prochainement-note" className="mt-0.5 block text-xs">
-                  <Link href="/abonnement" className="hover:text-brand-dark hover:underline">
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="mr-1 inline size-3 -translate-y-px text-brand-dark"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      aria-hidden
-                    >
-                      <rect x="5" y="11" width="14" height="9" rx="1.5" />
-                      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-                    </svg>
-                    Réservé aux abonnés
-                  </Link>
+                <span id="prochainement-note" className="mt-0.5 block">
+                  <LienReserve />
                 </span>
               </span>
             </div>
@@ -513,12 +523,14 @@ export function PanneauFiltres({
                 type="checkbox"
                 name="occupation"
                 value={o}
-                defaultChecked={coche(filtres.occupations, o)}
+                defaultChecked={!occupationReservee && coche(filtres.occupations, o)}
+                disabled={occupationReservee}
                 className={`${caseACocher} mt-0.5`}
               />
-              {o}
+              <span className={occupationReservee ? "text-muted" : undefined}>{o}</span>
             </label>
           ))}
+          {occupationReservee && <LienReserve />}
         </Bloc>
 
         {mode === "ventes" && (

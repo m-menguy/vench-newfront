@@ -75,7 +75,6 @@ export function VenteCard({ vente }: { vente: Vente }) {
   const adjugee = vente.prixAdjudication !== undefined;
   const infos = [
     vente.surface && formatSurface(vente.surface),
-    vente.occupation !== "Non renseigné" && vente.occupation,
     tribunal && `TJ de ${tribunal.nom}`,
   ].filter(Boolean) as string[];
 
@@ -96,10 +95,9 @@ export function VenteCard({ vente }: { vente: Vente }) {
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <p className="text-xs text-muted">{adjugee ? "Adjugé à" : "Mise à prix"}</p>
-        <p className="font-display text-2xl leading-tight font-bold">
-          {formatPrix(adjugee ? vente.prixAdjudication! : vente.miseAPrix)}
-        </p>
+        {/* Prix d'adjudication et occupation réservés aux abonnés : la carte, sans session, ne les affiche pas */}
+        <p className="text-xs text-muted">Mise à prix</p>
+        <p className="font-display text-2xl leading-tight font-bold">{formatPrix(vente.miseAPrix)}</p>
 
         <h3 className="mt-3 line-clamp-2 leading-snug font-bold">
           {/* Lien étiré : toute la carte est cliquable */}

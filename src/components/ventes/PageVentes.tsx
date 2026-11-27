@@ -21,6 +21,7 @@ import {
 } from "@/lib/search-params";
 import type { Vente } from "@/lib/types";
 import { contexteTerritorial } from "@/lib/territoires";
+import { utilisateurConnecte } from "@/lib/session";
 import { getVentesAVenir, type FiltresVentes } from "@/lib/ventes";
 
 const PAR_PAGE = 12;
@@ -62,6 +63,9 @@ async function Resultats({
   ]);
   const filtres = parseFiltres(sp);
   if (departementImpose) filtres.departement = departementImpose;
+  // Occupation réservée aux abonnés : filtre ignoré sinon (il permettrait de la déduire)
+  const abonne = Boolean((await utilisateurConnecte())?.abonnement);
+  if (!abonne) delete filtres.occupations;
   const vue = sp.vue === "tableau" ? "tableau" : "liste";
   const [ventes, sansDate, toutes] = await Promise.all([
     getVentesAVenir(filtres),
@@ -91,6 +95,7 @@ async function Resultats({
             datesAudience={datesAudience}
             nbFiltres={nbFiltres}
             vue={vue}
+            occupationReservee={!abonne}
           />
         </aside>
 

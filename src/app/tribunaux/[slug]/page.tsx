@@ -7,13 +7,13 @@ import { JsonLd } from "@/components/JsonLd";
 import { CarteVenteCompacte } from "@/components/selection/CarteVenteCompacte";
 import { Icone, icones } from "@/components/vente/Icone";
 import { tribunaux, type Tribunal } from "@/data/referentiel";
-import { formatDateLongue } from "@/lib/format";
+import { formatDateLongue, formatHeure } from "@/lib/format";
 import { construireMetadata, filAriane, urlAbsolue } from "@/lib/seo";
 import { getResultats, getVentesAVenir } from "@/lib/ventes";
 
 const getTribunalBySlug = (slug: string) => tribunaux.find((t) => t.slug === slug);
 const nomComplet = (t: Tribunal) => `Tribunal judiciaire de ${t.nom}`;
-const heure = (h: string) => h.replace(":", " h ").replace(/ h 00$/, " h");
+const heure = formatHeure;
 
 export function generateStaticParams() {
   return tribunaux.map((t) => ({ slug: t.slug }));
