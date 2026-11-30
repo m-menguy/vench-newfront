@@ -36,7 +36,8 @@ export function CarteVenteCompacte({
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line/80 bg-white transition-shadow hover:shadow-[0_14px_30px_-18px_rgb(15_23_42/0.3)]">
-      <VisuelVente vente={vente} statut="À venir" />
+      {/* Sélection de la semaine : l'étiquette « Mise en avant » remplace la pastille de statut */}
+      <VisuelVente vente={vente} statut={miseEnAvant ? undefined : "À venir"} />
 
       <div className="flex flex-1 flex-col p-4">
         {miseEnAvant && (

@@ -120,12 +120,10 @@ async function Calendrier({ searchParams }: { searchParams: Promise<SearchParams
             {(["tribunal", "departement"] as const).map((p) => (
               <label
                 key={p}
-                className="flex cursor-pointer flex-col items-center rounded px-3 py-1 text-sm leading-tight font-semibold text-ink/70 has-checked:bg-ink has-checked:text-white"
+                className="flex cursor-pointer items-center rounded px-3 py-1.5 text-sm font-semibold text-ink/70 has-checked:bg-ink has-checked:text-white"
               >
                 <input type="radio" name="par" value={p} defaultChecked={par === p} className="sr-only" />
                 {p === "tribunal" ? "Tribunal" : "Département"}
-                {/* Le filtre porte sur le lieu de la vente */}
-                <span className="text-[0.6875rem] font-normal opacity-75">de la vente</span>
               </label>
             ))}
           </div>

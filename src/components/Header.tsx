@@ -31,6 +31,9 @@ function Icone({ nom, className = "size-4" }: { nom: "recherche" | "calendrier";
 }
 
 /** Menu déroulant « Ventes à venir » : s'ouvre au survol ou au clic, se ferme au clic extérieur ou sur Échap. */
+/** Fine barre orange juste sous le libellé du menu de la page courante */
+const barreActive = "relative after:absolute after:inset-x-0 after:bottom-0.5 after:h-0.5 after:rounded-full after:bg-brand";
+
 function MenuVentes({ actif }: { actif: boolean }) {
   const [ouvert, setOuvert] = useState(false);
   const racine = useRef<HTMLLIElement>(null);
@@ -57,7 +60,7 @@ function MenuVentes({ actif }: { actif: boolean }) {
         onClick={() => setOuvert((o) => !o)}
         className={`flex items-center gap-1 py-2 text-sm whitespace-nowrap ${
           ouvert ? "font-medium text-brand" : actif ? "font-medium text-ink" : lien
-        }`}
+        } ${actif ? barreActive : ""}`}
       >
         Ventes à venir
         <svg
@@ -125,7 +128,7 @@ export function Header({ espace, sansAbonnement = false }: { espace?: EspaceConn
   const ventesActif = navigation.ventes.some((item) => estActif(item.href));
 
   const lienActif = (actif: boolean) =>
-    `block py-2 text-sm whitespace-nowrap ${actif ? "font-medium text-ink" : lien}`;
+    `block py-2 text-sm whitespace-nowrap ${actif ? `font-medium text-ink ${barreActive}` : lien}`;
 
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-white">

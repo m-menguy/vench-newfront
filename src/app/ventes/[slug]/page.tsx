@@ -5,15 +5,16 @@ import { notFound } from "next/navigation";
 
 import { Suspense } from "react";
 
+import { couleurSurenchere } from "@/components/BadgeSurenchere";
 import { JoursRestants } from "@/components/JoursRestants";
 import { JsonLd } from "@/components/JsonLd";
 import { titreComplet } from "@/components/VenteCard";
 import { CarteVenteMini } from "@/components/selection/CarteVenteMini";
 import { ActionsVente } from "@/components/vente/ActionsVente";
-import { CalculFrais } from "@/components/vente/CalculFrais";
 import { DebloquerVente } from "@/components/vente/DebloquerVente";
 import { Icone, icones } from "@/components/vente/Icone";
 import { OngletsCarte } from "@/components/vente/OngletsCarte";
+import { SimulateurFrais } from "@/components/vente/SimulateurFrais";
 import { BoutonsRappel } from "@/components/rappels/BoutonRappel";
 import { cadenas, Floute, MentionReservee } from "@/components/vente/Reserve";
 import { lienAgenda } from "@/lib/agenda";
@@ -26,12 +27,17 @@ import { utilisateurConnecte } from "@/lib/session";
 import { dansDepartement, deDepartement } from "@/lib/territoires";
 import type { Vente } from "@/lib/types";
 import {
+  dateDuJour,
+  etiquettesResultat,
+  finSurenchere,
   getAllVenteSlugs,
   getDepartement,
   getEstimationM2,
   getTribunal,
   getVente,
   getVentesAVenir,
+  joursSurenchere,
+  statutResultat,
 } from "@/lib/ventes";
 
 export async function generateStaticParams() {
@@ -126,9 +132,11 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
   const vente = await getVente(await slug);
   if (!vente) notFound();
 
+  const ref = await dateDuJour();
   const [utilisateur, estimation, duDepartement, duTribunal, centre, cabinet] = await Promise.all([
     utilisateurConnecte(),
-    getEstimationM2(vente),
+    // Estimation (téléchargements DVF) inutile une fois l'audience passée
+    vente.dateVente < ref ? undefined : getEstimationM2(vente),
     getVentesAVenir({ departement: vente.departementCode }),
     getVentesAVenir({ tribunal: vente.tribunalCode }),
     coordonneesCommune(vente.ville, vente.codePostal),
@@ -146,6 +154,12 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
   const lienTribunal = tribunal ? `/tribunaux/${tribunal.slug}` : "/tribunaux";
 
   const adjugee = vente.prixAdjudication !== undefined;
+  // Audience passée : plus de visite. Dans les 10 jours (adjugée ou résultat en attente), surenchère possible
+  const passee = vente.dateVente < ref;
+  const statut = statutResultat(vente, ref);
+  const joursRestants = joursSurenchere(vente.dateVente, ref);
+  const enSurenchere = passee && joursRestants >= 0 && (statut === "surenchere" || statut === "attente");
+  const dateLimite = formatDateLongue(finSurenchere(vente.dateVente)).replace(/ \d{4}$/, "");
   const nomTribunal = tribunal ? `Tribunal judiciaire de ${tribunal.nom}` : "Tribunal judiciaire";
   const lieu = `${vente.ville} (${vente.codePostal})`;
   const montantConsignation = consignation(vente.miseAPrix);
@@ -165,27 +179,49 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
     { label: `${vente.ville}, référence ${vente.id}` },
   ];
 
-  type Chiffre = { libelle: string; valeur?: string; note?: string; mention?: string; accent?: boolean; leurre?: string };
+  type Chiffre = {
+    libelle: string;
+    valeur?: string;
+    note?: string;
+    mention?: string;
+    accent?: boolean;
+    leurre?: string;
+    /** Affiche le délai de surenchère restant sous la valeur */
+    surenchere?: boolean;
+  };
   /** Donnée réservée : sans accès, seul le leurre est conservé (la vraie valeur ne part jamais au navigateur). */
   const reserve = (acces: boolean, c: Chiffre & { leurre: string }): Chiffre =>
     acces ? c : { libelle: c.libelle, accent: c.accent, leurre: c.leurre };
 
+  // Audience passée : mise à prix et prix d'adjudication (ou résultat) à la place de l'estimation
+  const ecartAdjudication = adjugee ? Math.round(((vente.prixAdjudication! - vente.miseAPrix) / vente.miseAPrix) * 100) : 0;
   const chiffres: Chiffre[] = [
-    adjugee
-      ? reserve(prixAdjugeVisible, {
-          libelle: "Adjugé à",
-          valeur: formatPrix(vente.prixAdjudication!),
-          note: `Mise à prix ${formatPrix(vente.miseAPrix)}`,
-          accent: true,
-          leurre: "000 000 €",
-        })
+    passee
+      ? { libelle: "Mise à prix", valeur: formatPrix(vente.miseAPrix), note: "Montant de départ des enchères" }
       : {
           libelle: "Mise à prix",
           valeur: formatPrix(vente.miseAPrix),
           note: "Les enchères démarrent à ce montant",
           accent: true,
         },
-    ...(estimation && !adjugee
+    ...(passee
+      ? [
+          adjugee
+            ? reserve(prixAdjugeVisible, {
+                libelle: "Prix d'adjudication",
+                valeur: formatPrix(vente.prixAdjudication!),
+                note: `${ecartAdjudication >= 0 ? "+" : ""}${ecartAdjudication} % sur la mise à prix`,
+                accent: true,
+                leurre: "000 000 €",
+              })
+            : {
+                libelle: "Prix d'adjudication",
+                valeur: statut === "attente" ? "En attente" : etiquettesResultat[statut],
+                note: statut === "attente" ? "Publié dès qu'il nous est communiqué" : undefined,
+              },
+        ]
+      : []),
+    ...(estimation && !passee
       ? [
           reserve(abonne, {
             libelle: "Estimation au m²",
@@ -206,6 +242,7 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
     {
       libelle: "Audience",
       valeur: formatDate(vente.dateVente),
+      surenchere: enSurenchere,
       note: `${formatDateLongue(vente.dateVente).replace(/ \d{4}$/, "")} à ${heure(vente.heureVente)}`,
     },
     reserve(abonne, {
@@ -216,7 +253,14 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
     }),
   ];
 
-  const etapes = [
+  const etapes = enSurenchere
+    ? [
+        `Mandater un avocat du barreau ${tribunal ? `de ${tribunal.nom}` : "du tribunal"} : lui seul peut déclarer la surenchère.`,
+        `Offrir au moins 10 % de plus que le prix d'adjudication, au greffe, au plus tard le ${dateLimite}.`,
+        "Joindre une caution bancaire irrévocable ou un chèque de banque.",
+        "Le bien est alors remis en vente lors d'une nouvelle audience, ouverte à tous.",
+      ]
+    : [
     visite
       ? `Visiter le bien le ${formatDateLongue(visite.date)
           .replace(/^\S+ /, "")
@@ -227,7 +271,7 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
       : "Préparer la consignation : chèque de banque à l'ordre de la CARPA ou caution bancaire.",
     `Mandater un avocat du barreau ${tribunal ? `de ${tribunal.nom}` : "du tribunal"} : lui seul peut porter les enchères.`,
     "Après l'audience : 10 jours de surenchère, puis 2 mois pour payer le prix et les frais.",
-  ];
+      ];
 
   return (
     <>
@@ -260,12 +304,24 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
         <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
           <span
             className={`flex items-center gap-1.5 rounded-md px-2 py-0.5 font-medium ${
-              adjugee ? "bg-[#e3f4ea] text-[#1f7a4a]" : "bg-[#e8eef8] text-[#1d4f91]"
+              adjugee ? "bg-[#e3f4ea] text-[#1f7a4a]" : passee ? "bg-surface text-ink/70" : "bg-[#e8eef8] text-[#1d4f91]"
             }`}
           >
             <span aria-hidden className="size-1.5 rounded-full bg-current" />
-            {adjugee ? (prixAdjugeVisible ? `Adjugée ${formatPrix(vente.prixAdjudication!)}` : "Adjugée") : "À venir"}
+            {adjugee
+              ? prixAdjugeVisible
+                ? `Adjugée ${formatPrix(vente.prixAdjudication!)}`
+                : "Adjugée"
+              : passee
+                ? etiquettesResultat[statut]
+                : "À venir"}
           </span>
+          {enSurenchere && (
+            <span className={`flex items-center gap-1.5 rounded-md px-2 py-0.5 font-medium ${couleurSurenchere(joursRestants)}`}>
+              Surenchère possible jusqu&apos;au {dateLimite}
+              <span className="font-semibold tabular-nums">J-{joursRestants}</span>
+            </span>
+          )}
           <span className="flex items-center gap-1.5 text-muted">
             <Icone d={icones.document} className="size-3.5" />
             Publiée {vente.source ? `par ${vente.source.journal} ` : ""}le {formatDate(vente.datePublication)}
@@ -353,7 +409,18 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
                   {c.mention ? (
                     <dd className="mt-1 text-xs leading-snug text-muted italic">{c.mention}</dd>
                   ) : (
-                    <dd className="mt-1 text-xs leading-snug text-muted">{c.note}</dd>
+                    // Vente passée : chiffres seuls, sans phrase d'explication
+                    !passee && c.note && <dd className="mt-1 text-xs leading-snug text-muted">{c.note}</dd>
+                  )}
+                  {c.surenchere && (
+                    <dd className="mt-1.5">
+                      <span
+                        className={`inline-block rounded-md px-2 py-0.5 text-xs font-semibold ${couleurSurenchere(joursRestants)}`}
+                        title={`Jusqu'au ${dateLimite}`}
+                      >
+                        Surenchère possible J-{joursRestants}
+                      </span>
+                    </dd>
                   )}
                 </>
               )}
@@ -389,23 +456,14 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
                 </div>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <dt className="font-semibold">Adresse :</dt>
-                  {abonne ? (
-                    <dd className="text-ink/80">{lieu}</dd>
-                  ) : (
-                    <>
-                      <dd className="text-ink/80">
-                        <Floute leurre="12 rue des Exemples, 00000" />
-                      </dd>
-                      <dd>
-                        <MentionReservee />
-                      </dd>
-                    </>
-                  )}
+                  {/* Visible de tous, abonnés ou non */}
+                  <dd className="text-ink/80">{lieu}</dd>
                 </div>
               </dl>
             </Section>
 
-            {/* Visite */}
+            {/* Visite (plus aucune visite une fois l'audience passée, surenchère comprise) */}
+            {!passee && (
             <Section titre="Visite">
               <div className={carte}>
                 {vente.visites.length ? (
@@ -449,6 +507,7 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
                 )}
               </div>
             </Section>
+            )}
 
             {/* Contenus réservés, ou débloqués pour les abonnés */}
             {abonne ? (
@@ -469,11 +528,12 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
                     ))}
                   </ul>
                 </Section>
-                <Section titre="Calculer les frais d'adjudication">
-                  <div className={carte}>
-                    <CalculFrais miseAPrix={vente.miseAPrix} />
-                  </div>
-                </Section>
+                {/* Calculatrice inutile une fois la vente terminée (gardée pendant la surenchère) */}
+                {(!passee || enSurenchere) && (
+                  <Section titre="Frais d'adjudication">
+                    <SimulateurFrais id={vente.id} miseAPrix={vente.miseAPrix} surface={vente.surface} />
+                  </Section>
+                )}
               </>
             ) : (
               !adjugee && (
@@ -494,7 +554,7 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
             )}
 
             {/* Avocat */}
-            <Section titre="L'avocat qui conduit la vente">
+            <Section titre={passee ? "L'avocat qui a conduit la vente" : "L'avocat qui conduit la vente"}>
               <div className={carte}>
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0 text-sm">
@@ -667,8 +727,10 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
 
           {/* Colonne latérale */}
           <aside className="space-y-5 print:hidden">
+            {/* Vente terminée : plus rien à enchérir */}
+            {(!passee || enSurenchere) && (
             <div className={carte}>
-              <h2 className="text-lg font-bold">Pour enchérir sur cette vente</h2>
+              <h2 className="text-lg font-bold">{enSurenchere ? "Pour surenchérir sur cette vente" : "Pour enchérir sur cette vente"}</h2>
               <ol className="mt-4 space-y-3 text-sm">
                 {etapes.map((e, i) => (
                   <li key={e} className="flex gap-3">
@@ -696,6 +758,7 @@ async function Fiche({ slug }: { slug: Promise<string> }) {
                 Le guide complet des enchères →
               </Link>
             </div>
+            )}
 
             <div className={carte}>
               <h2 className="text-lg font-bold">L&apos;annonce</h2>

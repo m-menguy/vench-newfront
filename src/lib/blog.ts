@@ -82,3 +82,21 @@ export async function getCategoriesArticles(): Promise<CategorieArticle[]> {
   cache(r.ok);
   return r.ok ? r.donnees.categories : categoriesLocales;
 }
+
+/** Minuscules sans accents ni balises, pour une recherche tolérante. */
+const normaliser = (s: string) =>
+  s
+    .replace(/<[^>]+>/g, " ")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase();
+
+/** Filtre les articles contenant tous les mots-clés (titre, chapô, catégorie ou corps). */
+export function rechercherArticles(articles: Article[], recherche: string): Article[] {
+  const mots = normaliser(recherche).split(/\s+/).filter(Boolean);
+  if (mots.length === 0) return articles;
+  return articles.filter((a) => {
+    const texte = normaliser(`${a.titre} ${a.extrait} ${a.description} ${a.categorie} ${a.contenuHtml ?? ""}`);
+    return mots.every((m) => texte.includes(m));
+  });
+}

@@ -54,11 +54,30 @@ const nomTribunal = new Map(tribunaux.map((t) => [t.code, t.nom]));
 /** Délai de surenchère après l'audience (jours) */
 export const DELAI_SURENCHERE = 10;
 
+/** Jours restants pour surenchérir (0 : dernier jour, négatif : délai écoulé), à la date de référence. */
+export function joursSurenchere(dateVente: string, ref: string): number {
+  return DELAI_SURENCHERE - Math.round((Date.parse(ref) - Date.parse(dateVente)) / 86_400_000);
+}
+
+/** Dernier jour pour surenchérir (AAAA-MM-JJ). */
+export function finSurenchere(dateVente: string): string {
+  return new Date(Date.parse(dateVente) + DELAI_SURENCHERE * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** Libellés des résultats de vente */
+export const etiquettesResultat: Record<StatutResultat, string> = {
+  adjugee: "Adjugée",
+  surenchere: "Surenchère possible",
+  "non-requise": "Vente non requise",
+  carence: "Carence d'enchères",
+  reportee: "Vente reportée",
+  attente: "Résultat en attente",
+};
+
 /** Résultat d'une vente passée : adjugée (ou encore en période de surenchère), non vendue, ou en attente. */
 export function statutResultat(v: Vente, ref: string): StatutResultat {
   if (v.prixAdjudication !== undefined) {
-    const jours = Math.round((Date.parse(ref) - Date.parse(v.dateVente)) / 86_400_000);
-    return jours <= DELAI_SURENCHERE ? "surenchere" : "adjugee";
+    return joursSurenchere(v.dateVente, ref) >= 0 ? "surenchere" : "adjugee";
   }
   return v.issue ?? "attente";
 }
@@ -127,6 +146,19 @@ export async function getResultats(filtres: FiltresVentes = {}): Promise<Vente[]
     filtres.tri ?? "date",
     true,
   );
+}
+
+/** Chiffres clés du bandeau d'accueil, calculés depuis les ventes : à venir, tribunaux concernés, résultats publiés. */
+export async function getChiffresCles() {
+  "use cache";
+  cacheLife("hours");
+  const ref = aujourdhui();
+  const aVenir = ventes.filter((v) => v.dateVente >= ref);
+  return {
+    ventesAVenir: aVenir.length,
+    tribunaux: new Set(aVenir.map((v) => v.tribunalCode)).size,
+    resultats: ventes.filter((v) => v.dateVente < ref && v.prixAdjudication !== undefined).length,
+  };
 }
 
 /** Date du jour (AAAA-MM-JJ), mise en cache avec les données qui en dépendent. */
@@ -250,7 +282,7 @@ export async function getAllVenteSlugs(): Promise<string[]> {
 }
 
 // Blog : voir src/lib/blog.ts (CMS du back office)
-export { getArticle, getArticles, getArticlesLies, getCategoriesArticles } from "@/lib/blog";
+export { getArticle, getArticles, getArticlesLies, getCategoriesArticles, rechercherArticles } from "@/lib/blog";
 
 export function getTribunal(code: string) {
   return tribunaux.find((t) => t.code === code);

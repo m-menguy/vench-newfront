@@ -1,9 +1,9 @@
 import { FormulaireRecherche } from "@/components/filtres/FormulaireRecherche";
 import { typesDeBien } from "@/data/referentiel";
 import { formatPrix } from "@/lib/format";
-import { chiffresCles } from "@/lib/site";
+import { Compteur } from "@/components/Compteur";
+import { getChiffresCles } from "@/lib/ventes";
 
-const nombre = new Intl.NumberFormat("fr-FR");
 const plafonds = [50_000, 100_000, 150_000, 200_000, 300_000, 500_000];
 const garanties = ["La source de chaque annonce", "Les documents transmis par l'avocat", "Les résultats des ventes passées"];
 
@@ -12,7 +12,12 @@ const champ =
   "h-11 w-full rounded-md border border-line bg-white px-3 text-sm text-ink outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/20";
 
 /** Hero de la page d'accueil : promesse, chiffres clés et recherche rapide. */
-export function HeroRecherche() {
+export async function HeroRecherche() {
+  const chiffres = await getChiffresCles();
+  // Au-delà de 100, « Plus de » + centaine inférieure ; en dessous, le nombre exact
+  const ventesAffichees = chiffres.ventesAVenir >= 100 ? Math.floor(chiffres.ventesAVenir / 100) * 100 : chiffres.ventesAVenir;
+  const s = (n: number) => (n > 1 ? "s" : "");
+
   return (
     <section className="border-b border-line/70 bg-[#faf8f6]">
       <div className="container-site pt-12 pb-12 lg:pt-16 lg:pb-14">
@@ -20,9 +25,10 @@ export function HeroRecherche() {
           La plateforme qui publie le plus de ventes aux enchères immobilières judiciaires en France, et leurs résultats.
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-          Plus de {nombre.format(Math.floor(chiffresCles.ventesAVenir / 100) * 100)} ventes à venir dans{" "}
-          {chiffresCles.tribunaux} tribunaux, {nombre.format(chiffresCles.resultats)} résultats d&apos;adjudication et
-          les frais calculés pour chaque bien.
+          {chiffres.ventesAVenir >= 100 && "Plus de "}
+          <Compteur valeur={ventesAffichees} /> vente{s(ventesAffichees)} à venir dans <Compteur valeur={chiffres.tribunaux} />{" "}
+          tribuna{chiffres.tribunaux > 1 ? "ux" : "l"}, <Compteur valeur={chiffres.resultats} /> résultat{s(chiffres.resultats)}{" "}
+          d&apos;adjudication et les frais calculés pour chaque bien.
         </p>
 
         <FormulaireRecherche className="mt-9 max-w-5xl">

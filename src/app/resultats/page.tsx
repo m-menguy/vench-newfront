@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { BadgeSurenchere } from "@/components/BadgeSurenchere";
 import { JsonLd } from "@/components/JsonLd";
 import { FiltresActifs } from "@/components/filtres/FiltresActifs";
 import { PanneauFiltres, TriVentes } from "@/components/filtres/PanneauFiltres";
@@ -23,6 +24,8 @@ import { chiffresCles } from "@/lib/site";
 import type { StatutResultat, Vente } from "@/lib/types";
 import {
   DELAI_SURENCHERE,
+  etiquettesResultat,
+  joursSurenchere,
   getResultats,
   getTribunal,
   statutResultat,
@@ -153,7 +156,7 @@ async function Liste({
           </p>
         ) : (
           <div className="overflow-x-auto rounded-xl border border-line/80 bg-white">
-            <table className="w-full text-left text-sm sm:min-w-[36rem]">
+            <table className="w-full text-left text-sm sm:min-w-[44rem]">
               <thead className="hidden border-b border-line/80 text-xs text-muted sm:table-header-group">
                 <tr>
                   <th className="px-4 py-3 font-medium">Bien</th>
@@ -161,6 +164,7 @@ async function Liste({
                     Mise à prix
                   </th>
                   <th className="w-56 px-4 py-3 font-medium">Résultat</th>
+                  <th className="w-36 px-4 py-3 font-medium">Surenchère</th>
                 </tr>
               </thead>
               <tbody className="block divide-y divide-line/60 sm:table-row-group">
@@ -240,14 +244,42 @@ const definitions = [
   ["Vente reportée", "Le juge a renvoyé la vente à une audience ultérieure."],
 ] as const;
 
-const etiquettes: Record<StatutResultat, string> = {
-  adjugee: "Adjugée",
-  surenchere: "Surenchère possible",
-  "non-requise": "Vente non requise",
-  carence: "Carence d'enchères",
-  reportee: "Vente reportée",
-  attente: "Résultat en attente",
-};
+/** Délai de surenchère restant (« J-n » en couleur), « Vente terminée » une fois écoulé. */
+function Surenchere({
+  statut,
+  joursRestants,
+}: {
+  statut: StatutResultat;
+  joursRestants: number;
+}) {
+  // Sans adjudication (carence, vente non requise ou reportée), il n'y a rien à surenchérir
+  if (statut !== "adjugee" && statut !== "surenchere" && statut !== "attente") {
+    return (
+      <span className="text-muted">
+        <span className="mr-2 text-xs sm:hidden">Surenchère</span>
+        <span aria-label="Sans objet">—</span>
+      </span>
+    );
+  }
+  if (joursRestants < 0) {
+    return (
+      <span>
+        <span className="mr-2 text-xs text-muted sm:hidden">Surenchère</span>
+        <span className="inline-block rounded-md bg-surface px-2 py-0.5 text-xs font-medium text-ink/70">
+          Vente terminée
+        </span>
+      </span>
+    );
+  }
+  return (
+    // Mobile : pastille et mention sur une ligne ; tableau : mention sous la pastille
+    <div className="flex items-center gap-2 sm:block">
+      <BadgeSurenchere joursRestants={joursRestants} />
+      <p className="text-xs font-semibold whitespace-nowrap text-ink/80 sm:mt-1.5">Surenchère possible</p>
+    </div>
+  );
+}
+
 
 function Ligne({
   vente: v,
@@ -262,9 +294,7 @@ function Ligne({
 }) {
   const tribunal = getTribunal(v.tribunalCode);
   const adjuge = statut === "adjugee" || statut === "surenchere";
-  const joursRestants =
-    DELAI_SURENCHERE -
-    Math.round((Date.parse(ref_) - Date.parse(v.dateVente)) / 86_400_000);
+  const joursRestants = joursSurenchere(v.dateVente, ref_);
   const ecart = adjuge
     ? Math.round(((v.prixAdjudication! - v.miseAPrix) / v.miseAPrix) * 100)
     : 0;
@@ -293,13 +323,7 @@ function Ligne({
         </span>
         {formatPrix(v.miseAPrix)}
       </td>
-      <td className="col-span-2 px-4 pt-3 pb-4 sm:py-4">
-        {statut === "surenchere" && (
-          <span className="mb-2 inline-block rounded-md bg-[#efe9fb] px-2 py-0.5 text-xs font-medium text-[#5b3aa6]">
-            Surenchère possible, encore {joursRestants} jour
-            {joursRestants > 1 ? "s" : ""}
-          </span>
-        )}
+      <td className="col-span-2 px-4 pt-3 pb-2 sm:py-4">
         {adjuge ? (
           prixVisibles ? (
             <div className="rounded-lg bg-[#e3f4ea] px-3 py-2">
@@ -323,7 +347,7 @@ function Ligne({
         ) : statut === "attente" ? (
           <div>
             <span className="inline-block rounded-md bg-surface px-2 py-0.5 text-xs font-medium text-ink/70">
-              {etiquettes[statut]}
+              {etiquettesResultat[statut]}
             </span>
             <Link
               href="/contact"
@@ -334,9 +358,12 @@ function Ligne({
           </div>
         ) : (
           <span className="inline-block rounded-md bg-surface px-2 py-0.5 text-xs font-medium text-ink/70">
-            {etiquettes[statut]}
+            {etiquettesResultat[statut]}
           </span>
         )}
+      </td>
+      <td className="col-span-2 px-4 pb-4 sm:py-4">
+        <Surenchere statut={statut} joursRestants={joursRestants} />
       </td>
     </tr>
   );

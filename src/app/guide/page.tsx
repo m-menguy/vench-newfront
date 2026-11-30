@@ -109,7 +109,7 @@ export default function GuidePage() {
 
   return (
     <div className="bg-[#faf8f6]">
-      <JsonLd donnees={filAriane([{ label: "Comprendre les enchères" }])} />
+      <JsonLd donnees={filAriane([{ label: "Guide des enchères" }])} />
       <JsonLd
         donnees={{
           "@context": "https://schema.org",
@@ -128,7 +128,7 @@ export default function GuidePage() {
                 Accueil
               </Link>
             </li>
-            <li className="text-ink before:mr-1 before:text-muted before:content-['›']">Comprendre les enchères</li>
+            <li className="text-ink before:mr-1 before:text-muted before:content-['›']">Guide des enchères</li>
           </ol>
         </nav>
         <h1 className="mt-3 max-w-3xl font-serif text-3xl leading-tight font-bold sm:text-4xl">
